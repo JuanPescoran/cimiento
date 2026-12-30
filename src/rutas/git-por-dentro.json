@@ -533,14 +533,14 @@
         },
         {
           "id": "delta",
-          "enunciado": "Hay dos versiones parecidas de un archivo grande en un packfile. ¿Cuál suele guardarse entera?",
+          "enunciado": "Le quitas mil líneas a un archivo grande, haces commit y git gc. De esas dos versiones, ¿cuál suele quedar entera en el packfile?",
           "opciones": [
-            "La más antigua",
-            "Ninguna: ambas son deltas",
-            "La más nueva"
+            "La nueva, porque Git siempre guarda entera la más reciente",
+            "Ninguna: las dos quedan como deltas",
+            "La antigua, que es la más grande"
           ],
           "correcta": 2,
-          "porque": "La reciente es la que más se pide, así que se guarda entera y la antigua como diferencia.",
+          "porque": "Git suele guardar entera la versión más grande y la otra como diferencia. En el ejemplo de Pro Git queda entera la nueva porque ahí el archivo creció.",
           "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Packfiles"
         },
         {

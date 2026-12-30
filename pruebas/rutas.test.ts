@@ -37,6 +37,11 @@ describe.each([
     expect(delatadas.length / conOpciones.length).toBeGreaterThanOrEqual(0.15);
   });
 
+  it('la pregunta de los deltas no enseña que siempre queda entera la versión nueva', () => {
+    const delta = preguntas.find((p) => p.id === 'delta');
+    if (delta) expect(delta.opciones![delta.correcta as number]).toContain('más grande');
+  });
+
   it('el primer día tiene algo que hacer', () => {
     expect(hoy(ruta, nuevoProgreso(ruta), '2026-12-30T10:00:00-05:00', 10).toca.length).toBeGreaterThan(0);
   });

@@ -173,7 +173,21 @@ describe('lo que afirma la ruta «Git por dentro», con git de verdad', () => {
     expect(git('show', 'recuperada:a.txt')).toBe('2');
   });
 
-  it('gc: empaqueta referencias, y la versión nueva queda entera', () => {
+  it('gc: al quitar líneas, la versión que queda entera es la antigua, que es la más grande', () => {
+    const base = Array.from({ length: 3000 }, (_, i) => `${i}\n`).join('');
+    commit('g.txt', base);
+    const viejo = git('rev-parse', 'HEAD:g.txt');
+    commit('g.txt', base.slice(0, base.indexOf('2000\n')));
+    const nuevo = git('rev-parse', 'HEAD:g.txt');
+    git('gc', '-q');
+    const paquete = readdirSync(join(carpeta, '.git/objects/pack')).find((n) => n.endsWith('.idx'))!;
+    const lineas = git('verify-pack', '-v', `.git/objects/pack/${paquete}`).split('\n');
+    const campos = (id: string) => lineas.find((l) => l.startsWith(id))!.split(/\s+/);
+    expect(campos(viejo)).toHaveLength(5);
+    expect(campos(nuevo)[6]).toBe(viejo);
+  });
+
+  it('gc: empaqueta referencias, y al agregar líneas la versión nueva queda entera', () => {
     const base = Array.from({ length: 400 }, (_, i) => `linea numero ${i}\n`).join('');
     commit('grande.txt', base);
     const viejo = git('rev-parse', 'HEAD:grande.txt');
