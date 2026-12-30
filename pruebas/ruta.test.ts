@@ -78,6 +78,10 @@ describe('validarRuta', () => {
     );
   });
 
+  it('si el texto no empieza con { lo dice', () => {
+    expect(lineas('Claro, aquí tienes tu ruta: {}')).toBe('archivo: No es JSON válido. El texto no empieza con {. Deja solo el objeto, desde { hasta }, sin comas de más.');
+  });
+
   it('rechaza un archivo enorme', () => {
     expect(lineas('x'.repeat(500_001))).toContain('Pasa de');
   });
