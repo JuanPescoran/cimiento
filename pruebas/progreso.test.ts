@@ -47,6 +47,13 @@ describe('estados', () => {
     expect(estado(falla)).toEqual({ a: 'EN_CURSO', b: 'CERRADO' });
   });
 
+  it('si al quitar una pregunta el tema queda firme, un fallo después no cierra lo que sostiene', () => {
+    const antes = ruta(tema('a', [], 4), tema('b', ['a']));
+    let p = todo(antes, todo(antes, nuevoProgreso(antes), 'a', el(1)), 'a', el(2));
+    p = responder(dos, p, 'a', 'p1', 1, el(9)).progreso;
+    expect(estado(p)).toEqual({ a: 'FLOJO', b: 'ABIERTO' });
+  });
+
   it('una pregunta nueva en un tema firme lo afloja sin cerrar lo que sostiene', () => {
     const p = todo(dos, todo(dos, nuevoProgreso(dos), 'a', el(1)), 'a', el(2));
     const mas = ruta(tema('a', [], 4), tema('b', ['a']));

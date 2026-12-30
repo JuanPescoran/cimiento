@@ -57,6 +57,12 @@ export function estados(ruta: Ruta, progreso: Progreso): Map<string, Estado> {
   );
 }
 
+function ultimaDelTema(tema: Tema, progreso: Progreso): string {
+  return tema.preguntas
+    .flatMap((p) => historialDe(progreso, tema.id, p.id))
+    .reduce((ultima, r) => (ultima && Date.parse(ultima) >= Date.parse(r.fecha) ? ultima : r.fecha), '');
+}
+
 function normalizar(texto: string): string {
   return texto.normalize('NFC').trim().replace(/\s+/g, ' ');
 }
@@ -120,8 +126,10 @@ export function responder(
       aviso: `No se guardó: hay una respuesta posterior, del ${diaDe(ultima.fecha)}. Revisa la fecha de tu equipo.`,
     };
   }
+  const firmeDeAntes = !Object.hasOwn(progreso.firmes, temaId) && todasFirmes(tema, progreso);
   const nuevo: Progreso = {
     ...progreso,
+    firmes: firmeDeAntes ? { ...progreso.firmes, [temaId]: ultimaDelTema(tema, progreso) } : progreso.firmes,
     respuestas: { ...progreso.respuestas, [`${temaId}/${preguntaId}`]: [...historial, { fecha, acierto }] },
   };
   const desde = Object.hasOwn(nuevo.firmes, temaId) ? nuevo.firmes[temaId]! : undefined;
