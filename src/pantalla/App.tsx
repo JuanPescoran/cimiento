@@ -29,11 +29,11 @@ function armar(ruta: Ruta, progreso: Progreso, minutos: number): Paso[] {
   );
 }
 
-function rutaPropia(): { ruta: Ruta; aviso?: string } | undefined {
+function rutaPropia(): { ruta?: Ruta; aviso?: string } {
   const { texto } = leerTexto(abrir, 'propia');
-  if (texto === null) return undefined;
+  if (texto === null) return {};
   const validacion = validarRuta(texto);
-  return validacion.ok ? { ruta: validacion.ruta } : undefined;
+  return validacion.ok ? { ruta: validacion.ruta } : { aviso: 'Tu ruta guardada ya no pasa la revisión. Pégala otra vez en «Estudiar tu propia ruta» para ver los errores.' };
 }
 
 const claveDe = (ruta: Ruta) => (INCLUIDAS.includes(ruta) ? ruta.id : `propia:${ruta.id}`);
@@ -45,13 +45,15 @@ function abrirEstudio(ruta: Ruta, minutos: number): Estudio {
 }
 
 export function App() {
-  const [propia, setPropia] = useState(() => rutaPropia()?.ruta);
+  const [guardada] = useState(rutaPropia);
+  const [propia, setPropia] = useState(guardada.ruta);
   const rutas = propia ? [...INCLUIDAS, propia] : INCLUIDAS;
-  const [estudio, setEstudio] = useState(() => {
+  const [estudio, setEstudio] = useState<Estudio>(() => {
     const ultima = leerTexto(abrir, 'ultima').texto;
     const ruta = rutas.find((r) => claveDe(r) === ultima) ?? INCLUIDAS[0]!;
     const minutos = Number(leerTexto(abrir, 'minutos').texto) || 10;
-    return abrirEstudio(ruta, minutos);
+    const abierto = abrirEstudio(ruta, minutos);
+    return { ...abierto, aviso: guardada.aviso ?? abierto.aviso };
   });
   const [fecha, setFecha] = useState(() => ahora());
   const [elegido, setElegido] = useState<string>();

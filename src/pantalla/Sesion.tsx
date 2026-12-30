@@ -54,6 +54,13 @@ export function Sesion(props: Props) {
     else titulo.current?.focus();
   }, [indice, contestada]);
 
+  const aviso = cola.aviso && (
+    <div className="aviso" role="status">
+      <p>{cola.aviso}</p>
+      {cola.futuras > 0 && <button className="losa chica" onClick={props.corregir}>Corregir esas fechas</button>}
+    </div>
+  );
+
   return (
     <section className="sesion" aria-label="Lo de hoy">
       <div className="franja">
@@ -68,12 +75,7 @@ export function Sesion(props: Props) {
         </label>
       </div>
 
-      {cola.aviso && (plan.length === 0 || !paso || cola.futuras > 0) && (
-        <div className="aviso" role="status">
-          <p>{cola.aviso}</p>
-          {cola.futuras > 0 && <button className="losa chica" onClick={props.corregir}>Corregir esas fechas</button>}
-        </div>
-      )}
+      {cola.futuras > 0 && aviso}
 
       {tema && pregunta && paso ? (
         <div key={`${tema.id}/${pregunta.id}`}>
@@ -114,10 +116,11 @@ export function Sesion(props: Props) {
             <button className="losa principal" onClick={props.otraTanda}>Seguir con otra tanda ({cola.minutos} min)</button>
           )}
           {cola.fuera > 0 && <p>Quedan {cola.fuera} preguntas fuera de tus {minutos} minutos.</p>}
-          {cola.toca.length === 0 && plan.length > 0 && !cola.aviso && <p>Hoy no queda nada pendiente.</p>}
           <button className="losa" onClick={props.verObra}>Ver la obra</button>
         </div>
       )}
+
+      {cola.futuras === 0 && aviso}
     </section>
   );
 }
