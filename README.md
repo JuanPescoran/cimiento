@@ -1,5 +1,7 @@
 # Cimiento
 
+[![CI](https://github.com/JuanPescoran/cimiento/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanPescoran/cimiento/actions/workflows/ci.yml)
+
 Para quien estudia solo un tema técnico: dice qué toca hoy y no abre un tema hasta que los que lo sostienen están firmes, sin cuenta ni conexión.
 
 Nació de un proyecto universitario en grupo. Esta versión está escrita desde cero.
