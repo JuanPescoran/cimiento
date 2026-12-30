@@ -56,7 +56,7 @@ export function Obra({ ruta, estados, actual, elegido, elegir }: Props) {
   const piezas = ruta.temas.map((tema, i) => {
     const lugar = lugares.get(tema.id)!;
     const estado = mostrados.get(tema.id) ?? 'CERRADO';
-    const alzado = estado === 'CERRADO' ? 11 : tema.id === actual ? 7 : estado === 'ABIERTO' ? 3 : 0;
+    const alzado = estado === 'CERRADO' ? 11 : tema.id === actual ? 7 : 0;
     const x = margen + lugar.centro * util - anchoBloque / 2;
     const y = alto - suelo - (lugar.fila + 1) * paso - alzado;
     return { tema, i, estado, x, y, fila: lugar.fila };
@@ -66,7 +66,8 @@ export function Obra({ ruta, estados, actual, elegido, elegir }: Props) {
 
   useLayoutEffect(() => {
     let demora = 0;
-    for (const { tema, estado, y } of [...piezas].sort((a, b) => a.fila - b.fila)) {
+    for (const p of [...piezas].sort((a, b) => a.fila - b.fila)) {
+      const { tema, estado, y } = p;
       const antes = previos.current.get(tema.id);
       previos.current.set(tema.id, { y, estado });
       const nodo = bloques.current.get(tema.id);
@@ -84,7 +85,7 @@ export function Obra({ ruta, estados, actual, elegido, elegir }: Props) {
         ],
         { duration: 1100, delay: demora, fill: 'backwards' },
       );
-      nodo.parentElement!.animate([{ zIndex: 60 }, { zIndex: 60 }], { duration: demora + 1100 });
+      nodo.parentElement!.animate([{ zIndex: 90 - p.fila }, { zIndex: 90 - p.fila }], { duration: demora + 1100 });
       nodo.querySelector('.polvo')?.animate(
         [
           { opacity: 0, transform: 'scale(.4,.6)' },
@@ -116,6 +117,7 @@ export function Obra({ ruta, estados, actual, elegido, elegir }: Props) {
             if (p.estado === 'CERRADO') return <line key={p.tema.id} className="soga" x1={centro} y1={0} x2={centro} y2={p.y} />;
             return p.tema.requiere.map((r) => {
               const base = porId.get(r)!;
+              if (base.fila === p.fila - 1 && Math.abs(base.x - p.x) < anchoBloque * 0.7) return null;
               return (
                 <line key={`${p.tema.id}-${r}`} className="puntal" x1={centro} y1={p.y + altoBloque - 3} x2={base.x + anchoBloque / 2} y2={base.y + 3} />
               );

@@ -33,3 +33,13 @@ Cada una dice qué, por qué y qué se descartó.
 - **Ciclos:** por cada requisito metido en un ciclo se muestra el recorrido más corto que lo contiene. Descartado: listar todos los ciclos posibles, que en una ruta muy enredada son millones.
 - **Campos desconocidos son error.** Un `requisitos` mal escrito abriría el tema sin aviso.
 - **Respuesta corta:** ignora mayúsculas, tildes (no la ñ) y espacios de más; con `"exacta": true` respeta mayúsculas y tildes.
+
+## Pantalla (propuesta de Claude)
+- **La ruta es una obra bajo cielo abierto.** Contestar va arriba y la torre debajo, entera en la primera pantalla de un celular de 360×640 con las rutas incluidas. Descartado: capas de terreno (no dejan ver requisitos cruzados) y plano técnico (se ve plano).
+- **Bloques en HTML con textura calculada en canvas**, sin Blender ni motor 3D: la torre cambia con la ruta y cada bloque es un botón con teclado y lector de pantalla. Descartado: fotos de tamaño fijo.
+- **Animaciones con Web Animations y CSS**, apagadas con `prefers-reduced-motion`.
+- **`@fontsource-variable/bricolage-grotesque`.** La letra va dentro de la compilación, sin internet. Descartado: CDN.
+- **Política de contenido solo en la compilada**, con `connect-src 'none'`: el servidor de desarrollo necesita estilos en línea.
+- **La tanda se arma al empezar** con lo que dice `hoy`; no se recalcula a mitad para que los minutos no crezcan al contestar.
+- **Un avance guardado que no se puede leer se aparta**, no se borra.
+

@@ -6,7 +6,9 @@ Nació de un proyecto universitario en grupo. Esta versión está escrita desde 
 
 Trae dos rutas de 12 temas: «Git por dentro» y «CI/CD con GitHub Actions». También rechaza una ruta mal hecha (un ciclo, un requisito que no existe, una pregunta sin porqué), la escriba una persona o una IA, y entrega un texto para pedirle una ruta a una IA.
 
-Hoy la pantalla solo lista en texto lo que toca. Contestar, guardar, importar y pegar una ruta existen en `src/nucleo/`, todavía sin pantalla.
+La pantalla muestra la ruta como una obra: cada tema es un bloque encima de los que requiere, los cerrados cuelgan de una soga, el que toca ahora brilla, el firme queda asentado y el flojo se mece. Arriba se contesta; al contestar se ve el porqué y el enlace a la fuente.
+
+![La obra con tres bloques firmes y uno flojo](docs/captura.png)
 
 ## Cómo probarlo
 
@@ -16,6 +18,15 @@ Necesitas Node 24 o superior y git.
 npm ci
 npm run pruebas
 npm run dev
+```
+
+Para recorrer la versión compilada en 360×640 y 1280×800 (no corre en CI porque instala un navegador):
+
+```
+pip install playwright
+playwright install chromium
+npm run compilar
+python scripts/recorrido.py
 ```
 
 ## El cálculo, con un ejemplo
@@ -52,6 +63,12 @@ El primer día de la ruta de git, aunque pidas 10 minutos, la cola ofrece solo �
 
 ## Límites
 
+- El avance se guarda solo en este navegador (`localStorage`). Si borras sus datos se pierde: descárgalo antes. Si el navegador no deja guardar, la página lo avisa y sigue.
+- Solo se recuerda una ruta propia a la vez; pegar otra la reemplaza.
+- El tiempo elegido vale para cada tanda, no para todo el día.
+- El orden de las opciones cambia según la pregunta y el día; algunos días puede repetirse.
+- Abrir `dist/index.html` con doble clic no funciona: hay que servirlo (`npm run vista`).
+- No se probó en un teléfono real, ni con un lector de pantalla, ni en Safari o Firefox.
 - La página no se instala para usarla sin internet: hay que cargarla (o correrla en local). Ya cargada, no llama a nadie.
 - La regla de los 2 días es una decisión de diseño, no un resultado medido.
 - Las pruebas de FSRS comprueban el cálculo, no que se aprenda más.
@@ -66,4 +83,4 @@ El primer día de la ruta de git, aunque pidas 10 minutos, la cola ofrece solo �
 
 ## Licencia
 
-[MIT](LICENSE).
+[MIT](LICENSE). La letra es [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), con licencia SIL Open Font License 1.1 (paquete `@fontsource-variable/bricolage-grotesque`, que trae su texto).
