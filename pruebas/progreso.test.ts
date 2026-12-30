@@ -158,6 +158,10 @@ describe('exportar e importar', () => {
     expect(importar(JSON.stringify(malo), dos)).toMatchObject({ ok: false, errores: [expect.stringContaining('a/p1')] });
   });
 
+  it('acepta su propio archivo guardado con BOM', () => {
+    expect(importar('\uFEFF' + exportar(p), dos)).toMatchObject({ ok: true });
+  });
+
   it('en un archivo editado a mano deja una respuesta por día', () => {
     const editado = { ...p, respuestas: { 'a/p1': [{ fecha: el(2), acierto: true }, { fecha: el(1), acierto: false }, { fecha: el(1, '11:00'), acierto: true }] } };
     const resultado = importar(JSON.stringify(editado), dos);

@@ -175,7 +175,7 @@ function esObjeto(valor: unknown): valor is Record<string, unknown> {
 export function importar(texto: string, ruta: Ruta): Importacion {
   let datos: unknown;
   try {
-    datos = JSON.parse(texto);
+    datos = JSON.parse(texto.trim());
   } catch {
     return { ok: false, errores: ['El archivo no es JSON válido. Elige el archivo que descargaste al exportar.'] };
   }
