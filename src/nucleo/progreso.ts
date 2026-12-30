@@ -6,7 +6,6 @@ export interface Progreso {
   version: 1;
   ruta: string;
   respuestas: Record<string, Respuesta[]>;
-  firmes: Record<string, string>;
 }
 
 export type Estado = 'CERRADO' | 'ABIERTO' | 'EN_CURSO' | 'FIRME' | 'FLOJO';
@@ -15,7 +14,7 @@ export const DIAS_PARA_FIRME = 2;
 
 /** Progreso vacío para una ruta. */
 export function nuevoProgreso(ruta: Ruta): Progreso {
-  return { version: 1, ruta: ruta.id, respuestas: {}, firmes: {} };
+  return { version: 1, ruta: ruta.id, respuestas: {} };
 }
 
 /** Lanza un error si el progreso pertenece a otra ruta. */
@@ -40,27 +39,31 @@ function todasFirmes(tema: Tema, progreso: Progreso): boolean {
   return tema.preguntas.every((p) => preguntaFirme(historialDe(progreso, tema.id, p.id)));
 }
 
+/** Algún día todas sus preguntas quedaron firmes; un fallo de ese mismo día no lo borra, sea cual sea el orden. */
+function estuvoFirme(tema: Tema, progreso: Progreso): boolean {
+  const historiales = tema.preguntas.map((p) => historialDe(progreso, tema.id, p.id));
+  return historiales.flat().some(({ fecha }) =>
+    historiales.every(
+      (h) =>
+        preguntaFirme(h.filter((r) => diaDe(r.fecha) < diaDe(fecha))) ||
+        preguntaFirme(h.filter((r) => diaDe(r.fecha) <= diaDe(fecha))),
+    ),
+  );
+}
+
 /** Estado de cada tema de la ruta, por id. */
 export function estados(ruta: Ruta, progreso: Progreso): Map<string, Estado> {
   exigirMismaRuta(ruta, progreso);
-  const estuvoFirme = new Set(
-    ruta.temas.filter((t) => Object.hasOwn(progreso.firmes, t.id) || todasFirmes(t, progreso)).map((t) => t.id),
-  );
+  const firmados = new Set(ruta.temas.filter((t) => estuvoFirme(t, progreso)).map((t) => t.id));
   return new Map(
     ruta.temas.map((tema): [string, Estado] => {
-      if (!tema.requiere.every((id) => estuvoFirme.has(id))) return [tema.id, 'CERRADO'];
+      if (!tema.requiere.every((id) => firmados.has(id))) return [tema.id, 'CERRADO'];
       if (todasFirmes(tema, progreso)) return [tema.id, 'FIRME'];
-      if (estuvoFirme.has(tema.id)) return [tema.id, 'FLOJO'];
+      if (firmados.has(tema.id)) return [tema.id, 'FLOJO'];
       const empezado = tema.preguntas.some((p) => historialDe(progreso, tema.id, p.id).length > 0);
       return [tema.id, empezado ? 'EN_CURSO' : 'ABIERTO'];
     }),
   );
-}
-
-function ultimaDelTema(tema: Tema, progreso: Progreso): string {
-  return tema.preguntas
-    .flatMap((p) => historialDe(progreso, tema.id, p.id))
-    .reduce((ultima, r) => (ultima && Date.parse(ultima) >= Date.parse(r.fecha) ? ultima : r.fecha), '');
 }
 
 function normalizar(texto: string): string {
@@ -126,19 +129,10 @@ export function responder(
       aviso: `No se guardó: hay una respuesta posterior, del ${diaDe(ultima.fecha)}. Revisa la fecha de tu equipo.`,
     };
   }
-  const firmeDeAntes = !Object.hasOwn(progreso.firmes, temaId) && todasFirmes(tema, progreso);
   const nuevo: Progreso = {
     ...progreso,
-    firmes: firmeDeAntes ? { ...progreso.firmes, [temaId]: ultimaDelTema(tema, progreso) } : progreso.firmes,
     respuestas: { ...progreso.respuestas, [`${temaId}/${preguntaId}`]: [...historial, { fecha, acierto }] },
   };
-  const desde = Object.hasOwn(nuevo.firmes, temaId) ? nuevo.firmes[temaId]! : undefined;
-  if (desde === undefined && todasFirmes(tema, nuevo)) {
-    nuevo.firmes = { ...nuevo.firmes, [temaId]: fecha };
-  } else if (desde !== undefined && !acierto && diaDe(desde) === diaDe(fecha)) {
-    const { [temaId]: _, ...resto } = nuevo.firmes;
-    nuevo.firmes = resto;
-  }
   return { progreso: nuevo, acierto, cuenta: true };
 }
 
@@ -163,8 +157,8 @@ export function importar(texto: string, ruta: Ruta): Importacion {
   } catch {
     return { ok: false, errores: ['El archivo no es JSON válido. Elige el archivo que descargaste al exportar.'] };
   }
-  if (!esObjeto(datos) || datos.version !== 1 || !esObjeto(datos.respuestas) || !esObjeto(datos.firmes)) {
-    return { ok: false, errores: ['No es un progreso de Cimiento: debe tener "version": 1, "ruta", "respuestas" y "firmes".'] };
+  if (!esObjeto(datos) || datos.version !== 1 || !esObjeto(datos.respuestas)) {
+    return { ok: false, errores: ['No es un progreso de Cimiento: debe tener "version": 1, "ruta" y "respuestas".'] };
   }
   if (datos.ruta !== ruta.id) {
     return { ok: false, errores: [`Este progreso es de la ruta "${String(datos.ruta)}" y abriste "${ruta.id}". Abre la otra ruta.`] };
@@ -191,11 +185,6 @@ export function importar(texto: string, ruta: Ruta): Importacion {
       }
       if (porDia.length > 0) progreso.respuestas[clave] = porDia;
     }
-  }
-  for (const [temaId, fecha] of Object.entries(datos.firmes)) {
-    if (!esFecha(fecha)) errores.push(`firmes["${temaId}"]: debe ser una fecha como 2026-12-30T23:50:00-05:00.`);
-    else if (!ruta.temas.some((t) => t.id === temaId)) perdidos.push(`El tema firme "${temaId}": la ruta ya no lo tiene.`);
-    else progreso.firmes[temaId] = fecha;
   }
   return errores.length > 0 ? { ok: false, errores } : { ok: true, progreso, perdidos };
 }

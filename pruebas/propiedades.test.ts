@@ -35,15 +35,22 @@ function estudiar(r: Ruta, lista: Paso[]) {
   return { progreso, vistos, fecha: `${sumarDias(dia, 1)}T10:00:00-05:00` };
 }
 
+function llegoAFirme(progreso: Progreso, temaId: string): boolean {
+  const preguntas = [1, 2, 3].map((i) => progreso.respuestas[`${temaId}/p${i}`] ?? []);
+  const dias = preguntas.flat().map((r) => r.fecha.slice(0, 10));
+  const aciertos = (lista: { fecha: string; acierto: boolean }[], antesDe: (d: string) => boolean) =>
+    lista.filter((r) => antesDe(r.fecha.slice(0, 10))).reduce((n, r) => (r.acierto ? n + 1 : 0), 0);
+  return dias.some((dia) => preguntas.every((h) => aciertos(h, (d) => d < dia) >= 2 || aciertos(h, (d) => d <= dia) >= 2));
+}
+
 describe('propiedades', () => {
   it('ningún tema abierto tiene un requisito que nunca estuvo firme', async () => {
     let abiertosConRequisito = 0;
     await fc.assert(
       fc.property(rutas, pasos, (r, lista) => {
-        const firmesAlgunaVez = new Set<string>();
         for (const progreso of estudiar(r, lista).vistos) {
           const actual = estados(r, progreso);
-          for (const [id, estado] of actual) if (estado === 'FIRME') firmesAlgunaVez.add(id);
+          const firmesAlgunaVez = new Set(r.temas.filter((t) => llegoAFirme(progreso, t.id)).map((t) => t.id));
           for (const t of r.temas) {
             if (actual.get(t.id) === 'CERRADO') continue;
             expect(t.requiere.every((id) => firmesAlgunaVez.has(id))).toBe(true);

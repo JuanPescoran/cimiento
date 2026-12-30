@@ -10,14 +10,15 @@ Cada una dice qué, por qué y qué se descartó.
 ## Repaso
 - **FSRS-6, no FSRS-7** (el que `ts-fsrs` usa si no se dice nada). Las pruebas publicadas de py-fsrs 6.3.5 son de FSRS-6. Descartado: FSRS-7 sin casos contra qué compararlo.
 - **Parámetros y pasos publicados (1 y 10 minutos), sin azar.** Con ellos los casos de referencia dan igual: intervalos exactos, y estabilidad 53.62690465 frente a 53.626902917 de Python (`ts-fsrs` redondea a 8 decimales). Descartado: quitar los pasos; ahí las dos librerías ya no coinciden (3, 14, 57 días frente a 2, 11, 46 en los primeros repasos).
+- **A FSRS le llega la fecha local como si fuera UTC**, así los intervalos cuentan los mismos días que la persona. En 3000 historiales al azar, 7 difieren por 1 día de `fsrs` 6.3.5 (con las respuestas puestas a las 12:00). Contra py-fsrs con la hora local difieren muchos más (1287), porque cuenta bloques de 24 horas y no días.
 - **Se guarda el historial de respuestas, no la tarjeta.** El estado de FSRS se recalcula. Descartado: guardar ambos y que se contradigan.
 - **Nada vence el mismo día en que se contestó.** Los pasos de minutos no aplican a una app que se usa por días.
 
 ## Estados
 - **Solo cuenta la primera respuesta de cada pregunta por día.** Repetir tras ver la solución no demuestra nada.
 - **Una pregunta es firme con aciertos en 2 días distintos desde su último fallo.** Descartado: sumar aciertos anteriores al fallo.
-- **Un tema queda marcado como firme si termina el día así.** Un fallo el mismo día retira la marca, para que el orden de las preguntas no decida.
-- **La marca no se quita después.** Si luego falla un repaso, el tema es flojo y lo que sostiene sigue abierto.
+- **Estar firme alguna vez se calcula desde las respuestas**, no se guarda: un archivo editado no puede declarar firme lo que no tiene respuestas. Cuenta el día en que todas las preguntas quedaron firmes, aunque otra se falle ese mismo día, en cualquier orden; el tema queda flojo.
+- **Si la ruta agrega una pregunta a un tema, vuelve a en curso** hasta acertarla en 2 días. Descartado: guardar la marca, que no se puede comprobar.
 - **Cerrado gana.** Si una ruta cambia y un tema recibe un requisito nuevo sin firmar, se cierra y conserva su historial.
 
 ## Fechas

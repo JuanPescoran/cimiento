@@ -19,7 +19,6 @@ describe('estados', () => {
   it('dos días distintos dejan A firme y abren B', () => {
     const p = todo(dos, todo(dos, nuevoProgreso(dos), 'a', el(1)), 'a', el(2));
     expect(estado(p)).toEqual({ a: 'FIRME', b: 'ABIERTO' });
-    expect(p.firmes).toEqual({ a: el(2) });
   });
 
   it('las 23:50 y las 00:10 son dos días', () => {
@@ -44,7 +43,9 @@ describe('estados', () => {
     const completa = responder(dos, p, 'a', 'p1', 0, el(3)).progreso;
     expect(estado(completa)).toEqual({ a: 'FIRME', b: 'ABIERTO' });
     const falla = responder(dos, completa, 'a', 'p2', 1, el(3, '10:05')).progreso;
-    expect(estado(falla)).toEqual({ a: 'EN_CURSO', b: 'CERRADO' });
+    expect(estado(falla)).toEqual({ a: 'FLOJO', b: 'ABIERTO' });
+    const alReves = responder(dos, responder(dos, p, 'a', 'p2', 1, el(3)).progreso, 'a', 'p1', 0, el(3, '10:05')).progreso;
+    expect(estado(alReves)).toEqual({ a: 'FLOJO', b: 'ABIERTO' });
   });
 
   it('si al quitar una pregunta el tema queda firme, un fallo después no cierra lo que sostiene', () => {
@@ -54,10 +55,19 @@ describe('estados', () => {
     expect(estado(p)).toEqual({ a: 'FLOJO', b: 'ABIERTO' });
   });
 
-  it('una pregunta nueva en un tema firme lo afloja sin cerrar lo que sostiene', () => {
+  it('una pregunta nueva en un tema firme lo devuelve a en curso hasta afirmarla', () => {
     const p = todo(dos, todo(dos, nuevoProgreso(dos), 'a', el(1)), 'a', el(2));
     const mas = ruta(tema('a', [], 4), tema('b', ['a']));
-    expect(estado(p, mas)).toEqual({ a: 'FLOJO', b: 'ABIERTO' });
+    expect(estado(p, mas)).toEqual({ a: 'EN_CURSO', b: 'CERRADO' });
+    const q = responder(mas, responder(mas, p, 'a', 'p4', 0, el(3)).progreso, 'a', 'p4', 0, el(4)).progreso;
+    expect(estado(q, mas)).toEqual({ a: 'FIRME', b: 'ABIERTO' });
+  });
+
+  it('una marca de firme escrita a mano no abre nada', () => {
+    const adulterado = JSON.stringify({ version: 1, ruta: 'prueba', respuestas: {}, firmes: { a: el(1) } });
+    const resultado = importar(adulterado, dos);
+    expect(resultado.ok && estado(resultado.progreso)).toEqual({ a: 'ABIERTO', b: 'CERRADO' });
+    expect(resultado.ok && exportar(resultado.progreso)).not.toContain('firmes');
   });
 });
 
@@ -127,7 +137,7 @@ describe('exportar e importar', () => {
     const q = todo(dos, p, 'b', el(3));
     const resultado = importar(exportar(q), ruta(tema('b')));
     expect(resultado.ok && Object.keys(resultado.progreso.respuestas)).toEqual(['b/p1', 'b/p2', 'b/p3']);
-    expect(resultado.ok && resultado.perdidos).toHaveLength(4);
+    expect(resultado.ok && resultado.perdidos).toHaveLength(3);
   });
 
   it('rechaza otra ruta, basura y fechas malas', () => {
