@@ -57,6 +57,12 @@ describe('venceEl', () => {
     expect(venceEl([r(primera), r(segunda)])).toBe(sinHora);
   });
 
+  it('cada acierto a tiempo espacia más el repaso', () => {
+    const dias = ['2027-01-01', '2027-01-02', '2027-01-09', '2027-02-20'].map((d) => r(`${d}T10:00:00-05:00`));
+    expect(venceEl(dias.slice(0, 3) as [ReturnType<typeof r>]) > '2027-02-01').toBe(true);
+    expect(venceEl(dias as [ReturnType<typeof r>]) > '2027-07-01').toBe(true);
+  });
+
   it('tras dos aciertos en días seguidos espera 7 días, igual que py-fsrs 6.3.5', () => {
     expect(venceEl([r('2026-12-01T10:00:00-05:00'), r('2026-12-02T10:00:00-05:00')])).toBe('2026-12-09');
   });
