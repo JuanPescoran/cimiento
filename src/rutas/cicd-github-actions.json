@@ -1,0 +1,539 @@
+{
+  "version": 1,
+  "id": "cicd-github-actions",
+  "titulo": "CI/CD con GitHub Actions",
+  "temas": [
+    {
+      "id": "piezas",
+      "titulo": "Workflow, job, paso y acción",
+      "resumen": "Un workflow es un proceso automático escrito en YAML. Tiene jobs, cada job tiene pasos, y un paso ejecuta un script o usa una acción.",
+      "enlace": "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "requiere": [],
+      "preguntas": [
+        {
+          "id": "carpeta",
+          "enunciado": "¿Dónde se guardan los archivos de workflow de un repositorio?",
+          "opciones": [
+            "En .github/actions",
+            "En .github/workflows",
+            "En cualquier carpeta que termine en -ci"
+          ],
+          "correcta": 1,
+          "porque": "GitHub lee las definiciones YAML de ese directorio.",
+          "enlace": "https://docs.github.com/en/actions/get-started/understand-github-actions"
+        },
+        {
+          "id": "paso",
+          "enunciado": "¿Qué puede ser un paso (step)?",
+          "opciones": [
+            "Solo una acción publicada",
+            "Otro evento",
+            "Un script de shell o una acción"
+          ],
+          "correcta": 2,
+          "porque": "Cada paso ejecuta un comando o usa una pieza reutilizable.",
+          "enlace": "https://docs.github.com/en/actions/get-started/understand-github-actions"
+        },
+        {
+          "id": "accion",
+          "enunciado": "¿Para qué sirve una acción?",
+          "opciones": [
+            "Para reutilizar una tarea concreta dentro de un workflow",
+            "Para decidir en qué rama vives",
+            "Para guardar secretos"
+          ],
+          "correcta": 0,
+          "porque": "Evita repetir los mismos pasos en cada workflow.",
+          "enlace": "https://docs.github.com/en/actions/get-started/understand-github-actions"
+        }
+      ]
+    },
+    {
+      "id": "runners",
+      "titulo": "Jobs y runners",
+      "resumen": "Un runner es el servidor que ejecuta los jobs. Los pasos de un job corren en el mismo runner; los jobs, si no dices otra cosa, van en paralelo.",
+      "enlace": "https://docs.github.com/en/actions/get-started/understand-github-actions",
+      "requiere": [
+        "piezas"
+      ],
+      "preguntas": [
+        {
+          "id": "defecto",
+          "enunciado": "Tienes dos jobs y ninguno usa needs. ¿Cómo corren?",
+          "opciones": [
+            "Uno tras otro, en el orden del archivo",
+            "Solo corre el primero",
+            "En paralelo"
+          ],
+          "correcta": 2,
+          "porque": "Por defecto los jobs no dependen entre sí.",
+          "enlace": "https://docs.github.com/en/actions/get-started/understand-github-actions"
+        },
+        {
+          "id": "compartir",
+          "enunciado": "¿Por qué un paso puede leer un archivo que creó el paso anterior del mismo job?",
+          "opciones": [
+            "Porque ambos corren en el mismo runner",
+            "Porque GitHub sube cada archivo como artifact",
+            "Porque los pasos comparten caché"
+          ],
+          "correcta": 0,
+          "porque": "El disco es el mismo durante todo el job.",
+          "enlace": "https://docs.github.com/en/actions/get-started/understand-github-actions"
+        },
+        {
+          "id": "simultaneo",
+          "enunciado": "¿Cuántos jobs ejecuta un runner a la vez?",
+          "opciones": [
+            "Dos",
+            "Uno",
+            "Todos los del workflow"
+          ],
+          "correcta": 1,
+          "porque": "Cada runner atiende un job a la vez.",
+          "enlace": "https://docs.github.com/en/actions/get-started/understand-github-actions"
+        }
+      ]
+    },
+    {
+      "id": "eventos",
+      "titulo": "Eventos y filtros",
+      "resumen": "Un evento es algo que pasa en el repositorio y dispara el workflow. Con push puedes filtrar por rama, etiqueta y ruta.",
+      "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "requiere": [
+        "piezas"
+      ],
+      "preguntas": [
+        {
+          "id": "ambos",
+          "enunciado": "Un on.push define branches y también paths. ¿Cuándo corre?",
+          "opciones": [
+            "Cuando se cumplen los dos filtros",
+            "Cuando se cumple cualquiera de los dos",
+            "Solo se mira paths"
+          ],
+          "correcta": 0,
+          "porque": "Los dos filtros se suman como condiciones.",
+          "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+        },
+        {
+          "id": "rutas",
+          "enunciado": "Con un filtro paths, un push cambia diez archivos y solo uno coincide. ¿Corre el workflow?",
+          "opciones": [
+            "No, deben coincidir todos",
+            "Sí",
+            "Solo si coincide la mayoría"
+          ],
+          "correcta": 1,
+          "porque": "Basta con que una ruta cambiada coincida con un patrón.",
+          "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+        },
+        {
+          "id": "etiquetas",
+          "enunciado": "on.push define solo branches. ¿Corre al subir una etiqueta (tag)?",
+          "opciones": [
+            "Sí, siempre",
+            "Sí, si la etiqueta apunta a main",
+            "No"
+          ],
+          "correcta": 2,
+          "porque": "Si defines solo ramas, los eventos sobre etiquetas no lo disparan.",
+          "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+        }
+      ]
+    },
+    {
+      "id": "dependencias",
+      "titulo": "Orden entre jobs con needs",
+      "resumen": "needs hace que un job espere a otros. Si el que se necesita falla o se salta, los que dependen de él también se saltan.",
+      "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "requiere": [
+        "runners"
+      ],
+      "preguntas": [
+        {
+          "id": "clave",
+          "enunciado": "¿Qué clave de un job indica que debe esperar a otro?",
+          "correcta": "needs",
+          "porque": "needs: build hace que el job empiece después de build.",
+          "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+        },
+        {
+          "id": "falla",
+          "enunciado": "deploy tiene needs: test y test falla. ¿Qué pasa con deploy, sin ninguna condición if?",
+          "opciones": [
+            "Corre igual",
+            "Se salta",
+            "Se queda esperando hasta que test pase"
+          ],
+          "correcta": 1,
+          "porque": "Un fallo en lo que necesita hace que se salte.",
+          "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+        },
+        {
+          "id": "siempre",
+          "enunciado": "¿Cómo haces que un job de limpieza corra aunque falle lo que necesita?",
+          "opciones": [
+            "Quitando needs y confiando en el orden del archivo",
+            "Con needs: always",
+            "Con if: ${{ always() }}"
+          ],
+          "correcta": 2,
+          "porque": "always() hace que se evalúe el job sin importar el resultado anterior.",
+          "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+        }
+      ]
+    },
+    {
+      "id": "permisos",
+      "titulo": "Permisos del GITHUB_TOKEN",
+      "resumen": "GITHUB_TOKEN es la credencial que recibe cada job. Conviene darle lo mínimo: lectura del contenido y, por job, solo lo que falte.",
+      "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "requiere": [
+        "runners"
+      ],
+      "preguntas": [
+        {
+          "id": "resto",
+          "enunciado": "Declaras permissions: contents: read. ¿Qué acceso tienen los permisos que no nombraste?",
+          "opciones": [
+            "Ninguno",
+            "Lectura",
+            "El que tenían por defecto"
+          ],
+          "correcta": 0,
+          "porque": "Al nombrar alguno, todos los no nombrados quedan en none.",
+          "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+        },
+        {
+          "id": "partida",
+          "enunciado": "¿Qué punto de partida recomienda GitHub para el token?",
+          "opciones": [
+            "Escritura en todo, para no fallar",
+            "Ningún permiso y usar una clave personal",
+            "Solo lectura del contenido del repositorio"
+          ],
+          "correcta": 2,
+          "porque": "Se empieza en lectura y se sube por job cuando haga falta.",
+          "enlace": "https://docs.github.com/en/actions/reference/security/secure-use"
+        },
+        {
+          "id": "nivel",
+          "enunciado": "Solo un job necesita escribir. ¿Dónde pones ese permiso?",
+          "opciones": [
+            "En ese job",
+            "En la raíz, para todos",
+            "En un secreto"
+          ],
+          "correcta": 0,
+          "porque": "Así los demás jobs no reciben un permiso que no usan.",
+          "enlace": "https://docs.github.com/en/actions/reference/security/secure-use"
+        }
+      ]
+    },
+    {
+      "id": "fijar",
+      "titulo": "Fijar acciones de terceros",
+      "resumen": "Una acción de terceros ejecuta código dentro de tu job. Fijarla a un commit exacto evita que un cambio ajeno entre sin que lo veas.",
+      "enlace": "https://docs.github.com/en/actions/reference/security/secure-use",
+      "requiere": [
+        "permisos"
+      ],
+      "preguntas": [
+        {
+          "id": "como",
+          "enunciado": "¿Cuál referencia protege mejor contra que la acción cambie sin avisar?",
+          "opciones": [
+            "uses: org/accion@v3",
+            "uses: org/accion@<SHA completo del commit>",
+            "uses: org/accion@main"
+          ],
+          "correcta": 1,
+          "porque": "Una etiqueta o una rama se pueden mover; el SHA señala un commit concreto.",
+          "enlace": "https://docs.github.com/en/actions/reference/security/secure-use"
+        },
+        {
+          "id": "origen",
+          "enunciado": "Antes de pegar un SHA, ¿qué conviene comprobar?",
+          "opciones": [
+            "Que venga del repositorio original de la acción y no de un fork",
+            "Que empiece con números",
+            "Que sea el más corto posible"
+          ],
+          "correcta": 0,
+          "porque": "Un SHA de un fork puede traer código distinto.",
+          "enlace": "https://docs.github.com/en/actions/reference/security/secure-use"
+        },
+        {
+          "id": "riesgo",
+          "enunciado": "¿Qué riesgo concreto reduce fijar una acción a su SHA?",
+          "opciones": [
+            "Que el job tarde demasiado",
+            "Que alguien meta código malicioso en su repositorio y tu workflow lo tome solo",
+            "Que la acción se quede sin minutos"
+          ],
+          "correcta": 1,
+          "porque": "El SHA sigue señalando el mismo commit aunque el repositorio de la acción cambie.",
+          "enlace": "https://docs.github.com/en/actions/reference/security/secure-use"
+        }
+      ]
+    },
+    {
+      "id": "secretos",
+      "titulo": "Secretos y datos no confiables",
+      "resumen": "Un título o un cuerpo de issue lo escribe cualquiera: no debe terminar dentro de un script. Y las credenciales largas conviene evitarlas.",
+      "enlace": "https://docs.github.com/en/actions/reference/security/secure-use",
+      "requiere": [
+        "permisos"
+      ],
+      "preguntas": [
+        {
+          "id": "inyeccion",
+          "enunciado": "Un paso run necesita el título de un PR. ¿Cuál es la forma preferida?",
+          "opciones": [
+            "Pegar la expresión ${{ }} dentro del script",
+            "Guardar el título como secreto",
+            "Pasarlo por una variable de entorno y usar la variable en el script"
+          ],
+          "correcta": 2,
+          "porque": "Así el texto ajeno no se usa para generar el script.",
+          "enlace": "https://docs.github.com/en/actions/reference/security/secure-use"
+        },
+        {
+          "id": "estructura",
+          "enunciado": "¿Por qué no guardar un JSON con varias claves como un solo secreto?",
+          "opciones": [
+            "Los secretos no aceptan llaves { }",
+            "La censura en los logs puede fallar con datos estructurados",
+            "Un job solo puede leer un secreto"
+          ],
+          "correcta": 1,
+          "porque": "GitHub recomienda un secreto por cada valor sensible.",
+          "enlace": "https://docs.github.com/en/actions/reference/security/secure-use"
+        },
+        {
+          "id": "oidc",
+          "enunciado": "¿Qué siglas tiene el mecanismo que evita guardar claves de la nube como secretos de larga duración?",
+          "correcta": "OIDC",
+          "porque": "Con OpenID Connect el job pide una credencial temporal a tu proveedor.",
+          "enlace": "https://docs.github.com/en/actions/reference/security/secure-use"
+        }
+      ]
+    },
+    {
+      "id": "artefactos",
+      "titulo": "Artifacts: pasar archivos",
+      "resumen": "Un artifact guarda archivos producidos por el workflow, para usarlos en otro job o revisarlos cuando termina.",
+      "enlace": "https://docs.github.com/en/actions/tutorials/store-and-share-data",
+      "requiere": [
+        "dependencias"
+      ],
+      "preguntas": [
+        {
+          "id": "entre-jobs",
+          "enunciado": "El job build compila y el job deploy necesita el resultado. ¿Qué usas?",
+          "opciones": [
+            "Nada: deploy ve el disco de build",
+            "Una variable de entorno con los archivos",
+            "Subirlo como artifact en build y descargarlo en deploy"
+          ],
+          "correcta": 2,
+          "porque": "Los artifacts comparten datos entre jobs.",
+          "enlace": "https://docs.github.com/en/actions/tutorials/store-and-share-data"
+        },
+        {
+          "id": "orden",
+          "enunciado": "Para que la descarga ocurra después de la subida, ¿qué más hace falta?",
+          "opciones": [
+            "Que deploy tenga needs: build",
+            "Poner deploy más abajo en el archivo",
+            "Usar el mismo nombre de job"
+          ],
+          "correcta": 0,
+          "porque": "Sin needs los dos corren en paralelo.",
+          "enlace": "https://docs.github.com/en/actions/tutorials/store-and-share-data"
+        },
+        {
+          "id": "retencion",
+          "enunciado": "¿Qué opción de upload-artifact fija cuántos días se guarda?",
+          "correcta": "retention-days",
+          "porque": "No puede pasar del límite del repositorio u organización.",
+          "enlace": "https://docs.github.com/en/actions/tutorials/store-and-share-data"
+        }
+      ]
+    },
+    {
+      "id": "cache",
+      "titulo": "Caché de dependencias",
+      "resumen": "La caché guarda lo que cuesta volver a descargar. Se busca por una clave y, si no está, por prefijos.",
+      "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching",
+      "requiere": [
+        "runners"
+      ],
+      "preguntas": [
+        {
+          "id": "no-exacta",
+          "enunciado": "¿Qué indica cache-hit igual a true?",
+          "opciones": [
+            "Que se restauró cualquier cosa parecida",
+            "Que la caché se guardó al final",
+            "Que se halló una coincidencia exacta de la clave"
+          ],
+          "correcta": 2,
+          "porque": "Una restauración por restore-keys no cuenta como coincidencia exacta.",
+          "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching"
+        },
+        {
+          "id": "dias",
+          "enunciado": "¿Tras cuántos días sin usarse borra GitHub una entrada de caché? (solo el número)",
+          "correcta": [
+            "7",
+            "siete"
+          ],
+          "porque": "Las entradas sin acceso en más de 7 días se eliminan.",
+          "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching"
+        },
+        {
+          "id": "hermana",
+          "enunciado": "Una ejecución en la rama a, ¿puede restaurar la caché creada en una rama hermana b?",
+          "opciones": [
+            "No",
+            "Sí, todas las ramas comparten todo",
+            "Sí, si la clave coincide"
+          ],
+          "correcta": 0,
+          "porque": "No se restauran cachés de ramas hijas ni hermanas.",
+          "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching"
+        }
+      ]
+    },
+    {
+      "id": "matriz",
+      "titulo": "Matrices",
+      "resumen": "strategy.matrix crea varios jobs combinando los valores que le das, por ejemplo versiones y sistemas operativos.",
+      "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "requiere": [
+        "dependencias"
+      ],
+      "preguntas": [
+        {
+          "id": "cuantos",
+          "enunciado": "Una matriz tiene 3 versiones y 2 sistemas, sin include ni exclude. ¿Cuántos jobs salen?",
+          "opciones": [
+            "5",
+            "6",
+            "3"
+          ],
+          "correcta": 1,
+          "porque": "Sale un job por cada combinación.",
+          "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+        },
+        {
+          "id": "fail-fast",
+          "enunciado": "Falla un job de la matriz y no cambiaste nada. ¿Qué pasa con los demás?",
+          "opciones": [
+            "Se cancelan los que están en curso o en cola",
+            "Terminan todos con normalidad",
+            "Se reintentan solos"
+          ],
+          "correcta": 0,
+          "porque": "fail-fast vale true por defecto.",
+          "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+        },
+        {
+          "id": "maximo",
+          "enunciado": "¿Cuántos jobs como máximo puede generar una matriz en una ejecución? (solo el número)",
+          "correcta": "256",
+          "porque": "El límite es 256, con runners de GitHub o propios.",
+          "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+        }
+      ]
+    },
+    {
+      "id": "control",
+      "titulo": "Concurrencia y límites de tiempo",
+      "resumen": "concurrency agrupa ejecuciones para que no se pisen. timeout-minutes corta un job que se colgó.",
+      "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "requiere": [
+        "eventos",
+        "dependencias"
+      ],
+      "preguntas": [
+        {
+          "id": "en-curso",
+          "enunciado": "Quieres que una ejecución nueva cancele la que ya está corriendo en su grupo. ¿Qué agregas?",
+          "opciones": [
+            "fail-fast: true",
+            "cancel-in-progress: true",
+            "needs: cancel"
+          ],
+          "correcta": 1,
+          "porque": "Sin eso, por defecto solo se cancela la que estaba pendiente.",
+          "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+        },
+        {
+          "id": "pendiente",
+          "enunciado": "Con la configuración por defecto llega una tercera ejecución: una corre y otra espera. ¿Cuál se cancela?",
+          "opciones": [
+            "La que está corriendo",
+            "La nueva",
+            "La que estaba esperando"
+          ],
+          "correcta": 2,
+          "porque": "La nueva toma el lugar de la pendiente en la cola del grupo.",
+          "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+        },
+        {
+          "id": "tiempo",
+          "enunciado": "Si no pones timeout-minutes, ¿cuántos minutos puede durar un job antes de cancelarse? (solo el número)",
+          "correcta": "360",
+          "porque": "El valor por defecto es 360; el límite del runner puede cortar antes.",
+          "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+        }
+      ]
+    },
+    {
+      "id": "reutilizar",
+      "titulo": "Workflows reutilizables",
+      "resumen": "Un job puede llamar a otro workflow con uses, en vez de tener pasos propios.",
+      "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+      "requiere": [
+        "dependencias",
+        "secretos"
+      ],
+      "preguntas": [
+        {
+          "id": "forma",
+          "enunciado": "¿Cómo llama un job a un workflow del mismo repositorio?",
+          "opciones": [
+            "run: ./.github/workflows/archivo.yml",
+            "uses: ./.github/workflows/archivo.yml en el job",
+            "needs: archivo.yml"
+          ],
+          "correcta": 1,
+          "porque": "uses a nivel de job apunta al archivo del workflow.",
+          "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+        },
+        {
+          "id": "expresion",
+          "enunciado": "¿Puedes armar la ruta de jobs.<id>.uses con ${{ }}?",
+          "opciones": [
+            "Sí, con cualquier contexto",
+            "Sí, pero solo con secretos",
+            "No"
+          ],
+          "correcta": 2,
+          "porque": "En esa clave no se permiten contextos ni expresiones.",
+          "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+        },
+        {
+          "id": "heredar",
+          "enunciado": "Completa para pasar todos los secretos al workflow llamado: secrets: ___",
+          "correcta": "inherit",
+          "porque": "secrets: inherit entrega los secretos del que llama.",
+          "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,557 @@
+{
+  "version": 1,
+  "id": "git-por-dentro",
+  "titulo": "Git por dentro",
+  "temas": [
+    {
+      "id": "blobs",
+      "titulo": "Blobs: el contenido",
+      "resumen": "Git es un almacén de clave y valor: le das un contenido y te devuelve la clave con la que lo recuperas. El contenido de un archivo se guarda como un objeto blob.",
+      "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects",
+      "requiere": [],
+      "preguntas": [
+        {
+          "id": "nombre",
+          "enunciado": "¿Qué guarda un blob?",
+          "opciones": [
+            "El contenido y el nombre del archivo",
+            "Solo el contenido del archivo",
+            "La diferencia contra la versión anterior"
+          ],
+          "correcta": 1,
+          "porque": "El blob no lleva nombre: el nombre y el modo viven en el árbol que lo apunta.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects"
+        },
+        {
+          "id": "igual",
+          "enunciado": "Dos archivos con nombres distintos tienen exactamente el mismo contenido. ¿Cuántos blobs crea Git para ellos?",
+          "opciones": [
+            "Dos",
+            "Ninguno hasta que haces push",
+            "Uno"
+          ],
+          "correcta": 2,
+          "porque": "La clave sale del contenido (con una cabecera de tipo y tamaño), así que el mismo contenido da el mismo objeto.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects"
+        },
+        {
+          "id": "tipo",
+          "enunciado": "Escribe la opción de git cat-file que dice de qué tipo es un objeto (con su guion).",
+          "correcta": "-t",
+          "exacta": true,
+          "porque": "git cat-file -t <id> responde blob, tree, commit o tag; -p muestra el contenido.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects"
+        }
+      ]
+    },
+    {
+      "id": "arboles",
+      "titulo": "Árboles: nombres y carpetas",
+      "resumen": "Un árbol (tree) es la lista de una carpeta: cada entrada tiene modo, tipo, id y nombre, y apunta a un blob o a otro árbol.",
+      "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects",
+      "requiere": [
+        "blobs"
+      ],
+      "preguntas": [
+        {
+          "id": "entrada",
+          "enunciado": "¿A qué puede apuntar una entrada de un árbol, hablando de archivos y carpetas?",
+          "opciones": [
+            "A un blob o a otro árbol",
+            "Solo a blobs",
+            "A un commit anterior del mismo archivo"
+          ],
+          "correcta": 0,
+          "porque": "Las subcarpetas son árboles dentro del árbol.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects"
+        },
+        {
+          "id": "renombrar",
+          "enunciado": "Renombras un archivo sin cambiar su contenido y haces commit. ¿Qué pasa con su blob?",
+          "opciones": [
+            "Se crea un blob nuevo con el nombre nuevo",
+            "El blob viejo se edita",
+            "Se reutiliza el mismo blob y cambia el árbol"
+          ],
+          "correcta": 2,
+          "porque": "El nombre está en el árbol, no en el blob, y los objetos no se editan.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects"
+        },
+        {
+          "id": "origen",
+          "enunciado": "¿De dónde saca Git el árbol de un commit normal?",
+          "opciones": [
+            "Del índice (staging area)",
+            "Directamente de todos los archivos de tu carpeta",
+            "Del último árbol que subiste al remoto"
+          ],
+          "correcta": 0,
+          "porque": "Git escribe los árboles a partir de lo que está en el índice; lo que no agregaste no entra.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects"
+        }
+      ]
+    },
+    {
+      "id": "commits",
+      "titulo": "Commits: la foto y su historia",
+      "resumen": "Un commit apunta a un árbol, nombra a sus commits padres y guarda autor, confirmador, fecha y mensaje.",
+      "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects",
+      "requiere": [
+        "arboles"
+      ],
+      "preguntas": [
+        {
+          "id": "contiene",
+          "enunciado": "¿Cuál de estos datos está dentro de un objeto commit?",
+          "opciones": [
+            "El nombre de la rama donde se hizo",
+            "El id del árbol raíz",
+            "La lista de ramas que lo contienen"
+          ],
+          "correcta": 1,
+          "porque": "El commit guarda árbol, padres, autor, confirmador y mensaje. No sabe en qué rama se hizo.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects"
+        },
+        {
+          "id": "primero",
+          "enunciado": "¿Cuántos padres tiene el primer commit de un repositorio?",
+          "opciones": [
+            "Ninguno",
+            "Uno, que apunta a sí mismo",
+            "Dos"
+          ],
+          "correcta": 0,
+          "porque": "No hay nada antes, así que no tiene línea parent.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects"
+        },
+        {
+          "id": "mensaje",
+          "enunciado": "Cambias solo el mensaje del último commit. ¿Qué pasa con su id?",
+          "opciones": [
+            "Se mantiene, porque los archivos son iguales",
+            "Cambia, porque es otro objeto",
+            "Se mantiene hasta que haces push"
+          ],
+          "correcta": 1,
+          "porque": "El id se calcula sobre todo el contenido del commit, mensaje incluido.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects"
+        }
+      ]
+    },
+    {
+      "id": "indice",
+      "titulo": "El índice y los tres árboles",
+      "resumen": "Git maneja tres cosas: HEAD (la foto del último commit), el índice (la foto propuesta para el siguiente) y el directorio de trabajo (donde editas).",
+      "enlace": "https://git-scm.com/book/en/v2/Git-Tools-Reset-Demystified",
+      "requiere": [
+        "commits"
+      ],
+      "preguntas": [
+        {
+          "id": "que-es",
+          "enunciado": "¿Qué representa el índice?",
+          "opciones": [
+            "El último commit",
+            "Los archivos tal como los ves en tu editor",
+            "La foto propuesta para el siguiente commit"
+          ],
+          "correcta": 2,
+          "porque": "Pro Git lo llama Proposed next commit snapshot.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Tools-Reset-Demystified"
+        },
+        {
+          "id": "editar",
+          "enunciado": "Haces git add de un archivo y después lo vuelves a editar. ¿Qué entra en el commit?",
+          "opciones": [
+            "La versión más nueva del editor",
+            "La versión que tenía al hacer git add",
+            "Nada de ese archivo"
+          ],
+          "correcta": 1,
+          "porque": "El commit sale del índice. Para incluir el último cambio hay que volver a agregarlo.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Tools-Reset-Demystified"
+        },
+        {
+          "id": "sacar",
+          "enunciado": "¿Qué subcomando de git, sin más opciones, saca del índice un archivo agregado sin tocar lo que editaste? Completa: git ___ archivo",
+          "correcta": [
+            "reset"
+          ],
+          "porque": "git reset archivo deja esa entrada del índice como en HEAD y no toca el directorio de trabajo.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Tools-Reset-Demystified"
+        }
+      ]
+    },
+    {
+      "id": "ramas",
+      "titulo": "Ramas: punteros que se mueven",
+      "resumen": "Una rama es una referencia: un nombre que apunta a un commit. Las locales viven en refs/heads.",
+      "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-References",
+      "requiere": [
+        "commits"
+      ],
+      "preguntas": [
+        {
+          "id": "que-es",
+          "enunciado": "¿Qué es una rama por dentro?",
+          "opciones": [
+            "Una copia de la carpeta del proyecto",
+            "Una lista con todos sus commits",
+            "Una referencia que apunta a un commit"
+          ],
+          "correcta": 2,
+          "porque": "Es solo un nombre que guarda el id de un commit; la historia se recorre por los padres.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-References"
+        },
+        {
+          "id": "crear",
+          "enunciado": "¿Cuántos commits nuevos aparecen al ejecutar git branch prueba?",
+          "opciones": [
+            "Ninguno",
+            "Uno vacío",
+            "Una copia de cada commit"
+          ],
+          "correcta": 0,
+          "porque": "Crear una rama solo escribe una referencia nueva al commit actual.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-References"
+        },
+        {
+          "id": "mover",
+          "enunciado": "Estás en main y haces un commit. ¿Qué referencia avanza?",
+          "opciones": [
+            "Todas las ramas locales",
+            "Las etiquetas que apuntaban al commit anterior",
+            "refs/heads/main"
+          ],
+          "correcta": 2,
+          "porque": "Solo avanza la rama a la que apunta HEAD.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-References"
+        }
+      ]
+    },
+    {
+      "id": "head",
+      "titulo": "HEAD y HEAD separado",
+      "resumen": "HEAD normalmente es una referencia simbólica: apunta a la rama en la que estás. Si apunta directo a un commit, está separado (detached).",
+      "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-References",
+      "requiere": [
+        "ramas"
+      ],
+      "preguntas": [
+        {
+          "id": "contenido",
+          "enunciado": "En una rama normal, ¿qué contiene el archivo .git/HEAD?",
+          "opciones": [
+            "El nombre de una referencia, como ref: refs/heads/main",
+            "El id del último commit",
+            "La lista de archivos modificados"
+          ],
+          "correcta": 0,
+          "porque": "Es una referencia simbólica: apunta a otra referencia.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-References"
+        },
+        {
+          "id": "separado",
+          "enunciado": "¿Cuándo quedas en HEAD separado?",
+          "opciones": [
+            "Cuando tienes cambios sin guardar",
+            "Cuando haces checkout de una etiqueta o de un commit suelto",
+            "Cuando tu rama está atrasada del remoto"
+          ],
+          "correcta": 1,
+          "porque": "HEAD pasa a guardar el id de un commit en vez del nombre de una rama.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-References"
+        },
+        {
+          "id": "rescate",
+          "enunciado": "Hiciste un commit con HEAD separado y quieres conservarlo. ¿Qué haces antes de cambiarte?",
+          "opciones": [
+            "Crear una rama en ese commit",
+            "Hacer git add otra vez",
+            "Ejecutar git gc"
+          ],
+          "correcta": 0,
+          "porque": "Ninguna rama avanzó; si creas una ahí, el commit queda alcanzable.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-References"
+        }
+      ]
+    },
+    {
+      "id": "reset",
+      "titulo": "Reset: soft, mixed y hard",
+      "resumen": "git reset mueve la rama a la que apunta HEAD. Con --soft para ahí; con --mixed (por defecto) además iguala el índice; con --hard iguala también el directorio de trabajo.",
+      "enlace": "https://git-scm.com/book/en/v2/Git-Tools-Reset-Demystified",
+      "requiere": [
+        "indice",
+        "head"
+      ],
+      "preguntas": [
+        {
+          "id": "soft",
+          "enunciado": "Haces git reset --soft HEAD~1. ¿Qué queda?",
+          "opciones": [
+            "Los cambios se borran del disco",
+            "El commit se deshace y sus cambios siguen en el índice",
+            "Los cambios quedan solo en el directorio, fuera del índice"
+          ],
+          "correcta": 1,
+          "porque": "--soft solo mueve la rama; no toca índice ni directorio.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Tools-Reset-Demystified"
+        },
+        {
+          "id": "defecto",
+          "enunciado": "¿Cuál es el modo de git reset si no pones ninguna opción?",
+          "opciones": [
+            "--soft",
+            "--hard",
+            "--mixed"
+          ],
+          "correcta": 2,
+          "porque": "Por defecto mueve la rama e iguala el índice, sin tocar tus archivos.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Tools-Reset-Demystified"
+        },
+        {
+          "id": "contra-checkout",
+          "enunciado": "Estás en develop y ejecutas git reset main. ¿Qué se mueve?",
+          "opciones": [
+            "HEAD, que pasa a la rama main",
+            "La rama develop, que pasa a apuntar donde main",
+            "La rama main, que pasa a apuntar donde develop"
+          ],
+          "correcta": 1,
+          "porque": "reset mueve la rama que HEAD señala; checkout mueve a HEAD.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Tools-Reset-Demystified"
+        }
+      ]
+    },
+    {
+      "id": "fusion",
+      "titulo": "Fusionar: fast-forward y tres vías",
+      "resumen": "Si la rama destino no avanzó, Git solo mueve el puntero (fast-forward). Si ambas avanzaron, combina las dos puntas y su ancestro común en un commit de fusión.",
+      "enlace": "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging",
+      "requiere": [
+        "head"
+      ],
+      "preguntas": [
+        {
+          "id": "ff",
+          "enunciado": "main no tiene commits nuevos desde que salió la rama arreglo. ¿Qué hace git merge arreglo desde main, sin más opciones?",
+          "opciones": [
+            "Crea un commit con dos padres",
+            "Copia los commits con ids nuevos",
+            "Mueve main hacia adelante, sin commit de fusión"
+          ],
+          "correcta": 2,
+          "porque": "No hay trabajo divergente que juntar: es un fast-forward.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging"
+        },
+        {
+          "id": "padres",
+          "enunciado": "¿Qué tiene de especial un commit de fusión de tres vías?",
+          "opciones": [
+            "Tiene más de un padre",
+            "No apunta a ningún árbol",
+            "Borra los commits de la otra rama"
+          ],
+          "correcta": 0,
+          "porque": "Git une las dos puntas usando su ancestro común y registra ambas como padres.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging"
+        },
+        {
+          "id": "resolver",
+          "enunciado": "Arreglaste a mano un archivo en conflicto. ¿Qué subcomando de git lo marca como resuelto?",
+          "correcta": [
+            "add",
+            "git add"
+          ],
+          "porque": "Al agregarlo al índice, Git lo da por resuelto; después se hace el commit.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging"
+        }
+      ]
+    },
+    {
+      "id": "rebase",
+      "titulo": "Rebase: repetir commits",
+      "resumen": "git rebase toma los cambios de tus commits y los vuelve a aplicar sobre otra base. El resultado son commits nuevos, parecidos pero distintos.",
+      "enlace": "https://git-scm.com/book/en/v2/Git-Branching-Rebasing",
+      "requiere": [
+        "fusion"
+      ],
+      "preguntas": [
+        {
+          "id": "ids",
+          "enunciado": "Después de rebasar tu rama sobre una main que avanzó, ¿qué pasa con los ids de tus commits?",
+          "opciones": [
+            "Se mantienen porque el cambio es el mismo",
+            "Se mantienen y solo cambia el nombre de la rama",
+            "Son nuevos: se crearon otros commits"
+          ],
+          "correcta": 2,
+          "porque": "Cambia el padre, y con él el contenido del commit y su id.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Branching-Rebasing"
+        },
+        {
+          "id": "regla",
+          "enunciado": "¿Qué commits no conviene rebasar?",
+          "opciones": [
+            "Los que ya compartiste y otros pueden haber usado de base",
+            "Los que tienen más de un archivo",
+            "Los que todavía no subiste"
+          ],
+          "correcta": 0,
+          "porque": "Quien trabajó sobre los originales queda con una historia que ya no coincide.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Branching-Rebasing"
+        },
+        {
+          "id": "frente",
+          "enunciado": "Frente a una fusión, ¿qué cambia con un rebase sin conflictos?",
+          "opciones": [
+            "Los archivos finales son distintos",
+            "La historia queda en línea; los archivos finales son los mismos",
+            "Se crea un commit de fusión extra"
+          ],
+          "correcta": 1,
+          "porque": "La integración da el mismo contenido; lo distinto es cómo se ve la historia.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Branching-Rebasing"
+        }
+      ]
+    },
+    {
+      "id": "remotos",
+      "titulo": "Etiquetas, remotos y refspec",
+      "resumen": "Una etiqueta ligera es una referencia fija; una anotada crea además un objeto tag. Lo que sabes del remoto se guarda en refs/remotes, y el refspec dice qué referencia va a dónde.",
+      "enlace": "https://git-scm.com/book/en/v2/Git-Internals-The-Refspec",
+      "requiere": [
+        "head"
+      ],
+      "preguntas": [
+        {
+          "id": "anotada",
+          "enunciado": "¿Qué crea una etiqueta anotada que una ligera no crea?",
+          "opciones": [
+            "Un objeto tag",
+            "Un commit",
+            "Una rama"
+          ],
+          "correcta": 0,
+          "porque": "La anotada es un objeto propio; la ligera es solo una referencia.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-References"
+        },
+        {
+          "id": "seguimiento",
+          "enunciado": "¿Qué pasa si haces checkout de origin/main y luego un commit?",
+          "opciones": [
+            "origin/main avanza con tu commit",
+            "origin/main no se mueve",
+            "El commit llega solo al servidor"
+          ],
+          "correcta": 1,
+          "porque": "Las referencias remotas son de lectura: HEAD no queda apuntando a ellas y commit no las actualiza.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-References"
+        },
+        {
+          "id": "mas",
+          "enunciado": "En el refspec +refs/heads/*:refs/remotes/origin/*, ¿qué permite el signo +?",
+          "opciones": [
+            "Borrar la rama en el servidor",
+            "Traer también las etiquetas",
+            "Actualizar aunque no sea fast-forward"
+          ],
+          "correcta": 2,
+          "porque": "El + le dice a Git que actualice la referencia aun si el cambio no es un avance directo.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-The-Refspec"
+        }
+      ]
+    },
+    {
+      "id": "recuperar",
+      "titulo": "Recuperar lo perdido",
+      "resumen": "Git anota cada lugar donde estuvo HEAD (reflog). Un commit que ninguna rama apunta se puede recuperar mientras el objeto siga ahí.",
+      "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Maintenance-and-Data-Recovery",
+      "requiere": [
+        "reset"
+      ],
+      "preguntas": [
+        {
+          "id": "reflog",
+          "enunciado": "¿Qué subcomando de git lista por dónde ha estado HEAD? Completa: git ___",
+          "correcta": "reflog",
+          "porque": "git reflog muestra cada cambio de HEAD con el id al que apuntaba.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Maintenance-and-Data-Recovery"
+        },
+        {
+          "id": "hard",
+          "enunciado": "Hiciste git reset --hard y «perdiste» un commit. ¿Cómo lo recuperas?",
+          "opciones": [
+            "No se puede: el commit se borra al instante",
+            "Buscas su id en el reflog y creas una rama ahí",
+            "Vuelves a ejecutar git add"
+          ],
+          "correcta": 1,
+          "porque": "El reset movió la rama, pero el objeto commit sigue en la base de datos.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Maintenance-and-Data-Recovery"
+        },
+        {
+          "id": "fsck",
+          "enunciado": "Sin reflog, ¿qué comando ayuda a encontrar commits que nada apunta?",
+          "opciones": [
+            "git status --full",
+            "git branch --lost",
+            "git fsck --full"
+          ],
+          "correcta": 2,
+          "porque": "fsck revisa la base de objetos y lista los que quedaron sueltos como dangling.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Maintenance-and-Data-Recovery"
+        }
+      ]
+    },
+    {
+      "id": "paquetes",
+      "titulo": "Objetos sueltos y packfiles",
+      "resumen": "Al inicio cada objeto es un archivo suelto y comprimido. Más adelante Git los junta en un packfile y guarda algunas versiones como diferencias (deltas).",
+      "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Packfiles",
+      "requiere": [
+        "blobs",
+        "ramas"
+      ],
+      "preguntas": [
+        {
+          "id": "carpeta",
+          "enunciado": "El objeto d670460b… está suelto. ¿En qué ruta lo buscas?",
+          "opciones": [
+            ".git/objects/d6/70460b…",
+            ".git/objects/d670460b…",
+            ".git/refs/d6/70460b…"
+          ],
+          "correcta": 0,
+          "porque": "Los dos primeros caracteres del id son la carpeta y el resto es el nombre del archivo.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects"
+        },
+        {
+          "id": "delta",
+          "enunciado": "Hay dos versiones parecidas de un archivo grande en un packfile. ¿Cuál suele guardarse entera?",
+          "opciones": [
+            "La más antigua",
+            "Ninguna: ambas son deltas",
+            "La más nueva"
+          ],
+          "correcta": 2,
+          "porque": "La reciente es la que más se pide, así que se guarda entera y la antigua como diferencia.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Packfiles"
+        },
+        {
+          "id": "packed",
+          "enunciado": "Después de git gc no encuentras el archivo de tu rama en .git/refs/heads. ¿Dónde está?",
+          "opciones": [
+            "En .git/packed-refs",
+            "Se borró la rama",
+            "En .git/HEAD"
+          ],
+          "correcta": 0,
+          "porque": "gc también empaqueta las referencias en un solo archivo.",
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Maintenance-and-Data-Recovery"
+        }
+      ]
+    }
+  ]
+}
