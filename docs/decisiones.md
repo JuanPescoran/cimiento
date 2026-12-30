@@ -19,7 +19,7 @@ Cada una dice qué, por qué y qué se descartó.
 - **Una pregunta es firme con aciertos en 2 días distintos desde su último fallo.** Descartado: sumar aciertos anteriores al fallo.
 - **Estar firme alguna vez se calcula desde las respuestas**, no se guarda: un archivo editado no puede declarar firme lo que no tiene respuestas. Cuenta el día en que todas las preguntas quedaron firmes, aunque otra se falle ese mismo día, en cualquier orden; el tema queda flojo.
 - **Si la ruta agrega una pregunta a un tema, vuelve a en curso** hasta acertarla en 2 días. Descartado: guardar la marca, que no se puede comprobar.
-- **Cerrado gana.** Si una ruta cambia y un tema recibe un requisito nuevo sin firmar, se cierra y conserva su historial.
+- **Un tema empezado no se cierra.** Aunque la ruta cambie y su requisito deje de cumplirse, sigue disponible. Cerrado es solo para lo que nunca empezaste.
 
 ## Fechas
 - **La fecha es un texto con zona** (`2026-12-30T23:50:00-05:00`) y el día es el que ahí está escrito. Así el núcleo no depende del reloj ni de la zona del equipo. Descartado: pasar un `Date`.

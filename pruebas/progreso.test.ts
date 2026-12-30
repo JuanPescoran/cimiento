@@ -63,6 +63,16 @@ describe('estados', () => {
     expect(estado(q, mas)).toEqual({ a: 'FIRME', b: 'ABIERTO' });
   });
 
+  it('un tema en el que ya empezaste no se cierra porque falle su requisito', () => {
+    let p = todo(dos, todo(dos, nuevoProgreso(dos), 'a', el(1)), 'a', el(2));
+    p = responder(dos, p, 'b', 'p1', 0, el(3)).progreso;
+    const conBase = ruta(tema('x'), tema('a', ['x']), tema('b', ['a']), tema('c', ['b']));
+    expect(estado(p, conBase)).toEqual({ x: 'ABIERTO', a: 'FIRME', b: 'EN_CURSO', c: 'CERRADO' });
+    const otra = ruta(tema('a', [], 4), tema('b', ['a']));
+    expect(estado(p, otra)).toEqual({ a: 'EN_CURSO', b: 'EN_CURSO' });
+    expect(responder(otra, p, 'b', 'p2', 0, el(4)).cuenta).toBe(true);
+  });
+
   it('una marca de firme escrita a mano no abre nada', () => {
     const adulterado = JSON.stringify({ version: 1, ruta: 'prueba', respuestas: {}, firmes: { a: el(1) } });
     const resultado = importar(adulterado, dos);

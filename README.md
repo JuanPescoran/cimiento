@@ -31,6 +31,8 @@ La ruta dice que «Árboles» requiere «Blobs», y «Blobs» tiene 3 preguntas.
 | 10 dic | La aciertas | Flojo (1 día desde el fallo) | Abierto |
 | 11 dic | La aciertas | Firme | Abierto |
 
+Fallar un repaso nunca cierra lo que ya estaba abierto, y un tema en el que ya empezaste no se cierra aunque la ruta cambie.
+
 Los 7 días entre el 2 y el 9 salen de FSRS-6: tras acertar dos días seguidos, la estabilidad es 7.3 días y con una retención buscada de 0.9 el intervalo es de 7 días.
 
 El primer día de la ruta de git, aunque pidas 10 minutos, la cola ofrece solo «Blobs», 6 minutos (3 de lectura y 3 preguntas): los demás temas están cerrados.

@@ -57,10 +57,10 @@ export function estados(ruta: Ruta, progreso: Progreso): Map<string, Estado> {
   const firmados = new Set(ruta.temas.filter((t) => estuvoFirme(t, progreso)).map((t) => t.id));
   return new Map(
     ruta.temas.map((tema): [string, Estado] => {
-      if (!tema.requiere.every((id) => firmados.has(id))) return [tema.id, 'CERRADO'];
+      const empezado = tema.preguntas.some((p) => historialDe(progreso, tema.id, p.id).length > 0);
+      if (!empezado && !tema.requiere.every((id) => firmados.has(id))) return [tema.id, 'CERRADO'];
       if (todasFirmes(tema, progreso)) return [tema.id, 'FIRME'];
       if (firmados.has(tema.id)) return [tema.id, 'FLOJO'];
-      const empezado = tema.preguntas.some((p) => historialDe(progreso, tema.id, p.id).length > 0);
       return [tema.id, empezado ? 'EN_CURSO' : 'ABIERTO'];
     }),
   );
