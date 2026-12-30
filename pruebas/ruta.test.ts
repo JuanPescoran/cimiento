@@ -65,6 +65,12 @@ describe('validarRuta', () => {
     (texto) => expect(errores(texto).length).toBeGreaterThan(0),
   );
 
+  it('dice en qué línea se rompe el JSON, en español', () => {
+    expect(lineas('{\n  "version": 1,\n}')).toBe(
+      'archivo: No es JSON válido. Falla en la línea 3, columna 1. Deja solo el objeto, desde { hasta }, sin comas de más.',
+    );
+  });
+
   it('rechaza un archivo enorme', () => {
     expect(lineas('x'.repeat(500_001))).toContain('Pasa de');
   });

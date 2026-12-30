@@ -67,7 +67,9 @@ export function validarRuta(texto: string): Validacion {
   try {
     datos = JSON.parse(limpio);
   } catch (error) {
-    return fallo('archivo', `No es JSON válido: ${(error as Error).message}. Deja solo el objeto, desde { hasta }.`);
+    const lugar = /line (\d+) column (\d+)/.exec((error as Error).message);
+    const donde = lugar ? ` Falla en la línea ${lugar[1]}, columna ${lugar[2]}.` : '';
+    return fallo('archivo', `No es JSON válido.${donde} Deja solo el objeto, desde { hasta }, sin comas de más.`);
   }
 
   const errores: ErrorDeRuta[] = [];
