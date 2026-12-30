@@ -60,6 +60,7 @@ El primer día de la ruta de git, aunque pidas 10 minutos, la cola ofrece solo �
 - Los minutos son estimados: 1 por pregunta y 3 para leer un tema nuevo.
 - Las respuestas están en el archivo de la ruta: no sirve para examinar a otra persona.
 - El validador revisa la forma, no la verdad. Una ruta escrita por una IA puede traer respuestas o enlaces falsos: compruébalos.
+- Si la ruta agrega una pregunta a un tema firme, ese tema vuelve a en curso y lo que no habías empezado encima se cierra hasta acertarla en 2 días.
 - Si una pregunta cambia de contenido y conserva su `id`, el progreso anterior se le sigue aplicando.
 - Las rutas resumen documentación que cambia; si una respuesta no coincide con la fuente, vale la fuente.
 
