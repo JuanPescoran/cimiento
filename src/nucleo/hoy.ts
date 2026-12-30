@@ -18,6 +18,10 @@ export interface Cola {
   toca: Toca[];
   minutos: number;
   fuera: number;
+  /** Respuestas guardadas con un día posterior al de hoy; se arreglan con `corregirFechas`. */
+  futuras: number;
+  /** Presente si hay fechas futuras o si no hay nada que hacer, con el motivo. */
+  aviso?: string;
 }
 
 interface Candidato extends Omit<Toca, 'minutos'> {
@@ -66,15 +70,25 @@ export function hoy(ruta: Ruta, progreso: Progreso, fecha: string, minutos: numb
   }
 
   repasos.sort((a, b) => a.vence.localeCompare(b.vence));
-  const cola: Cola = { toca: [], minutos: 0, fuera: 0 };
+  const posteriores = Object.values(progreso.respuestas).flat().map((r) => diaDe(r.fecha)).filter((d) => d > dia).sort();
+  const cola: Cola = { toca: [], minutos: 0, fuera: 0, futuras: posteriores.length };
+  let minimo = Infinity;
   for (const { lectura, temaId, tipo, preguntas, motivo } of [...flojos, ...repasos, ...empezados, ...abiertos]) {
     const caben = Math.max(0, Math.floor((minutos - cola.minutos - lectura) / MINUTOS_POR_PREGUNTA));
     const elegidas = preguntas.slice(0, caben);
     cola.fuera += preguntas.length - elegidas.length;
+    minimo = Math.min(minimo, lectura + MINUTOS_POR_PREGUNTA);
     if (elegidas.length === 0) continue;
     const costo = lectura + elegidas.length * MINUTOS_POR_PREGUNTA;
     cola.toca.push({ temaId, tipo, preguntas: elegidas, minutos: costo, motivo });
     cola.minutos += costo;
+  }
+  if (posteriores.length > 0) {
+    cola.aviso = `Hay ${posteriores.length} respuestas con fecha posterior a hoy (hasta el ${posteriores.at(-1)}). Si el reloj estuvo adelantado, corrige esas fechas.`;
+  } else if (cola.toca.length === 0) {
+    cola.aviso = cola.fuera > 0
+      ? `No entra nada en ${minutos} minutos: lo más corto que toca pide ${minimo}.`
+      : 'Hoy no queda nada pendiente: lo siguiente toca otro día.';
   }
   return cola;
 }

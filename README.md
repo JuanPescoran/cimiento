@@ -46,7 +46,7 @@ El primer día de la ruta de git, aunque pidas 10 minutos, la cola ofrece solo �
 ## Cómo se comprobó
 
 - Repaso: los casos de [py-fsrs](https://github.com/open-spaced-repetition/py-fsrs) 6.3.5 sobre `ts-fsrs` 6.0.1, en `pruebas/repaso.test.ts`.
-- Reglas: que ningún tema abierto tenga un requisito que nunca estuvo firme, que la cola no pase del tiempo y que exportar e importar deje todo igual, con casos generados (`pruebas/propiedades.test.ts`).
+- Reglas: que al contestar no se abra un tema cuyo requisito nunca estuvo firme, que la cola no pase del tiempo y que exportar e importar deje todo igual, con casos generados (`pruebas/propiedades.test.ts`).
 - Ruta de git: sus páginas de [Pro Git](https://git-scm.com/book) se consultaron el 30 de diciembre de 2026 y `pruebas/git.test.ts` ejecuta git para comprobar lo que afirma.
 - Ruta de GitHub Actions: sus páginas de [la documentación](https://docs.github.com/actions) se consultaron el 30 de diciembre de 2026. No se ejecutó ningún workflow para comprobarla.
 
@@ -56,6 +56,7 @@ El primer día de la ruta de git, aunque pidas 10 minutos, la cola ofrece solo �
 - La regla de los 2 días es una decisión de diseño, no un resultado medido.
 - Las pruebas de FSRS comprueban el cálculo, no que se aprenda más.
 - El día es el día local de la persona: contestar a las 23:50 y a las 00:10 cuenta como dos días.
+- Si el reloj estuvo adelantado, la cola lo avisa y `corregirFechas` pasa esas respuestas a hoy, sin sumar días. Lo mismo puede pasar unas horas al viajar hacia el oeste.
 - Los minutos son estimados: 1 por pregunta y 3 para leer un tema nuevo.
 - Las respuestas están en el archivo de la ruta: no sirve para examinar a otra persona.
 - El validador revisa la forma, no la verdad. Una ruta escrita por una IA puede traer respuestas o enlaces falsos: compruébalos.

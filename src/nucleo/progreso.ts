@@ -126,7 +126,7 @@ export function responder(
       progreso,
       acierto,
       cuenta: false,
-      aviso: `No se guardó: hay una respuesta posterior, del ${diaDe(ultima.fecha)}. Revisa la fecha de tu equipo.`,
+      aviso: `No se guardó: hay una respuesta posterior, del ${diaDe(ultima.fecha)}. Revisa el reloj de tu equipo o corrige las fechas guardadas.`,
     };
   }
   const nuevo: Progreso = {
@@ -134,6 +134,28 @@ export function responder(
     respuestas: { ...progreso.respuestas, [`${temaId}/${preguntaId}`]: [...historial, { fecha, acierto }] },
   };
   return { progreso: nuevo, acierto, cuenta: true };
+}
+
+/**
+ * Para cuando el reloj estuvo adelantado: las respuestas con día posterior al de `fecha` pasan a ser de `fecha`.
+ * De cada pregunta queda como máximo una ese día, así corregir no suma días acertados.
+ */
+export function corregirFechas(progreso: Progreso, fecha: string): { progreso: Progreso; corregidas: number } {
+  exigirFecha(fecha);
+  let corregidas = 0;
+  const respuestas = Object.fromEntries(
+    Object.entries(progreso.respuestas).map(([clave, lista]) => {
+      const validas = lista.filter((r) => diaDe(r.fecha) <= diaDe(fecha));
+      const futuras = lista.slice(validas.length);
+      corregidas += futuras.length;
+      const ultima = validas.at(-1);
+      if (futuras.length > 0 && (!ultima || diaDe(ultima.fecha) < diaDe(fecha))) {
+        validas.push({ fecha, acierto: futuras.at(-1)!.acierto });
+      }
+      return [clave, validas];
+    }),
+  );
+  return { progreso: { ...progreso, respuestas }, corregidas };
 }
 
 /** Texto JSON con todo el progreso, para guardarlo en un archivo. */
