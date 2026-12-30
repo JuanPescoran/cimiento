@@ -69,6 +69,11 @@ describe('responder', () => {
     expect(segunda.progreso).toBe(primera.progreso);
   });
 
+  it('al viajar al este cuenta el día local aunque el instante sea anterior', () => {
+    const p = responder(dos, nuevoProgreso(dos), 'a', 'p1', 0, '2026-12-01T23:50:00-05:00').progreso;
+    expect(responder(dos, p, 'a', 'p1', 0, '2026-12-02T00:10:00+09:00').cuenta).toBe(true);
+  });
+
   it('no guarda una respuesta con fecha anterior a la última', () => {
     const p = responder(dos, nuevoProgreso(dos), 'a', 'p1', 0, el(5)).progreso;
     expect(responder(dos, p, 'a', 'p1', 0, el(4))).toMatchObject({ cuenta: false, aviso: expect.stringContaining('fecha') });

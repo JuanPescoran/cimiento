@@ -118,7 +118,7 @@ export function responder(
   if (ultima && diaDe(fecha) === diaDe(ultima.fecha)) {
     return { progreso, acierto, cuenta: false, aviso: 'Ya contestaste esta pregunta hoy: solo cuenta la primera respuesta del día.' };
   }
-  if (ultima && (diaDe(fecha) < diaDe(ultima.fecha) || Date.parse(fecha) <= Date.parse(ultima.fecha))) {
+  if (ultima && diaDe(fecha) < diaDe(ultima.fecha)) {
     return {
       progreso,
       acierto,
@@ -183,7 +183,7 @@ export function importar(texto: string, ruta: Ruta): Importacion {
     } else {
       const ordenadas = (lista as Respuesta[])
         .map(({ fecha, acierto }) => ({ fecha, acierto }))
-        .sort((a, b) => Date.parse(a.fecha) - Date.parse(b.fecha));
+        .sort((a, b) => diaDe(a.fecha).localeCompare(diaDe(b.fecha)) || Date.parse(a.fecha) - Date.parse(b.fecha));
       const porDia: Respuesta[] = [];
       for (const r of ordenadas) {
         const anterior = porDia.at(-1);

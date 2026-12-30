@@ -46,6 +46,17 @@ describe('venceEl', () => {
     expect(venceEl([r('2026-12-01T10:00:00-05:00', false)])).toBe('2026-12-02');
   });
 
+  it.each([
+    ['2027-03-01T20:00:00-05:00', '2027-03-02T18:00:00-05:00'],
+    ['2027-03-01T18:00:00-05:00', '2027-03-02T20:00:00-05:00'],
+    ['2027-03-01T23:50:00-05:00', '2027-03-02T00:10:00-05:00'],
+    ['2027-03-01T23:50:00-05:00', '2027-03-02T00:10:00+09:00'],
+    ['2027-03-01T01:00:00+09:00', '2027-03-02T23:00:00-05:00'],
+  ])('cuenta días locales: %s y %s', (primera, segunda) => {
+    const sinHora = venceEl([r(`${primera.slice(0, 10)}T12:00:00Z`), r(`${segunda.slice(0, 10)}T12:00:00Z`)]);
+    expect(venceEl([r(primera), r(segunda)])).toBe(sinHora);
+  });
+
   it('tras dos aciertos en días seguidos espera 7 días, igual que py-fsrs 6.3.5', () => {
     expect(venceEl([r('2026-12-01T10:00:00-05:00'), r('2026-12-02T10:00:00-05:00')])).toBe('2026-12-09');
   });

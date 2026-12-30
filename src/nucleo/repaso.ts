@@ -16,11 +16,15 @@ export const planificador = await DefaultScheduler({
   enableFuzz: false,
 });
 
+function relojLocal(fecha: string): Date {
+  return new Date(fecha.replace(/(Z|[+-]\d{2}:\d{2})$/, 'Z'));
+}
+
 /** Primer día en que una pregunta ya contestada vuelve a tocar: nunca el mismo día de la última respuesta. */
 export function venceEl(historial: readonly [Respuesta, ...Respuesta[]]): string {
-  let tarjeta = planificador.newCard({ now: new Date(historial[0].fecha) });
+  let tarjeta = planificador.newCard({ now: relojLocal(historial[0].fecha) });
   for (const { fecha, acierto } of historial) {
-    tarjeta = planificador.review({ card: tarjeta, grade: acierto ? Rating.Good : Rating.Again, now: new Date(fecha) }).card;
+    tarjeta = planificador.review({ card: tarjeta, grade: acierto ? Rating.Good : Rating.Again, now: relojLocal(fecha) }).card;
   }
   const ultima = historial[historial.length - 1]!;
   return sumarDias(diaDe(ultima.fecha), Math.max(1, tarjeta.scheduledDays));
