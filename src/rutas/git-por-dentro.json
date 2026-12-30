@@ -175,7 +175,8 @@
           "id": "sacar",
           "enunciado": "¿Qué subcomando de git, sin más opciones, saca del índice un archivo agregado sin tocar lo que editaste? Completa: git ___ archivo",
           "correcta": [
-            "reset"
+            "reset",
+            "git reset"
           ],
           "porque": "git reset archivo deja esa entrada del índice como en HEAD y no toca el directorio de trabajo.",
           "enlace": "https://git-scm.com/book/en/v2/Git-Tools-Reset-Demystified"
@@ -475,7 +476,10 @@
         {
           "id": "reflog",
           "enunciado": "¿Qué subcomando de git lista por dónde ha estado HEAD? Completa: git ___",
-          "correcta": "reflog",
+          "correcta": [
+            "reflog",
+            "git reflog"
+          ],
           "porque": "git reflog muestra cada cambio de HEAD con el id al que apuntaba.",
           "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Maintenance-and-Data-Recovery"
         },

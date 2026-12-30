@@ -154,7 +154,10 @@
         {
           "id": "clave",
           "enunciado": "¿Qué clave de un job indica que debe esperar a otro?",
-          "correcta": "needs",
+          "correcta": [
+            "needs",
+            "needs:"
+          ],
           "porque": "needs: build hace que el job empiece después de build.",
           "enlace": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax"
         },
@@ -314,7 +317,10 @@
         {
           "id": "oidc",
           "enunciado": "¿Qué siglas tiene el mecanismo que evita guardar claves de la nube como secretos de larga duración?",
-          "correcta": "OIDC",
+          "correcta": [
+            "OIDC",
+            "OpenID Connect"
+          ],
           "porque": "Con OpenID Connect el job pide una credencial temporal a tu proveedor.",
           "enlace": "https://docs.github.com/en/actions/reference/security/secure-use"
         }
@@ -356,7 +362,10 @@
         {
           "id": "retencion",
           "enunciado": "¿Qué opción de upload-artifact fija cuántos días se guarda?",
-          "correcta": "retention-days",
+          "correcta": [
+            "retention-days",
+            "retention-days:"
+          ],
           "porque": "No puede pasar del límite del repositorio u organización.",
           "enlace": "https://docs.github.com/en/actions/tutorials/store-and-share-data"
         }
