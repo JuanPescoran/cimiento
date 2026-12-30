@@ -30,6 +30,13 @@ describe('validarRuta', () => {
     expect(texto).toContain('Ciclo: d → d');
   });
 
+  it('muestra también los ciclos que comparten temas, sin repetirlos', () => {
+    const texto = lineas(ruta(tema('inicio'), tema('a', ['b', 'c']), tema('b', ['a']), tema('c', ['b'])));
+    expect(texto).toContain('Ciclo: a → b → a.');
+    expect(texto).toContain('Ciclo: a → c → b → a.');
+    expect(texto.match(/Ciclo:/g)).toHaveLength(2);
+  });
+
   it.each<[string, (r: any) => void, string]>([
     ['id de tema repetido', (r) => (r.temas[1].id = 'a'), 'temas[1].id: Id repetido'],
     ['id de pregunta repetido', (r) => (r.temas[0].preguntas[1].id = 'p1'), 'temas[0].preguntas[1].id: Id repetido'],

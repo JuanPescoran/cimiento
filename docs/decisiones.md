@@ -30,5 +30,6 @@ Cada una dice qué, por qué y qué se descartó.
 
 ## Formato de ruta
 - **Las preguntas van dentro de su tema y tienen `id`.** El `id` permite conservar el progreso cuando la ruta cambia. Descartado: identificar por el enunciado, que se pierde al corregir una letra.
+- **Ciclos:** por cada requisito metido en un ciclo se muestra el recorrido más corto que lo contiene. Descartado: listar todos los ciclos posibles, que en una ruta muy enredada son millones.
 - **Campos desconocidos son error.** Un `requisitos` mal escrito abriría el tema sin aviso.
 - **Respuesta corta:** ignora mayúsculas, tildes (no la ñ) y espacios de más; con `"exacta": true` respeta mayúsculas y tildes.

@@ -202,22 +202,34 @@ export function validarRuta(texto: string): Validacion {
   return errores.length > 0 ? { ok: false, errores } : { ok: true, ruta: datos as unknown as Ruta };
 }
 
+/** Por cada requisito que está en un ciclo, el recorrido más corto que lo contiene; sin repetidos. */
 function ciclos(requisitos: Map<string, string[]>): string[][] {
-  const hallados: string[][] = [];
-  const terminados = new Set<string>();
-  const camino: string[] = [];
-  const visitar = (id: string) => {
-    const posicion = camino.indexOf(id);
-    if (posicion >= 0) {
-      hallados.push([...camino.slice(posicion), id]);
-      return;
+  const orden = [...requisitos.keys()];
+  const hallados = new Map<string, string[]>();
+  for (const [desde, lista] of requisitos) {
+    for (const hacia of lista) {
+      const vuelta = camino(requisitos, hacia, desde);
+      if (!vuelta) continue;
+      const ciclo = [desde, ...vuelta.slice(0, -1)];
+      const primero = ciclo.reduce((menor, id, i) => (orden.indexOf(id) < orden.indexOf(ciclo[menor]!) ? i : menor), 0);
+      const girado = [...ciclo.slice(primero), ...ciclo.slice(0, primero)];
+      hallados.set(girado.join(' '), [...girado, girado[0]!]);
     }
-    if (terminados.has(id)) return;
-    camino.push(id);
-    for (const requisito of requisitos.get(id) ?? []) visitar(requisito);
-    camino.pop();
-    terminados.add(id);
-  };
-  for (const id of requisitos.keys()) visitar(id);
-  return hallados;
+  }
+  return [...hallados.values()];
+}
+
+function camino(requisitos: Map<string, string[]>, origen: string, destino: string): string[] | undefined {
+  const cola = [[origen]];
+  const vistos = new Set([origen]);
+  for (const recorrido of cola) {
+    const actual = recorrido.at(-1)!;
+    if (actual === destino) return recorrido;
+    for (const siguiente of requisitos.get(actual) ?? []) {
+      if (vistos.has(siguiente)) continue;
+      vistos.add(siguiente);
+      cola.push([...recorrido, siguiente]);
+    }
+  }
+  return undefined;
 }
