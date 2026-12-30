@@ -42,6 +42,11 @@ describe.each([
     if (delta) expect(delta.opciones![delta.correcta as number]).toContain('más grande');
   });
 
+  it('acepta el comando completo donde se pide una opción', () => {
+    const tipo = preguntas.find((p) => p.id === 'tipo' && p.exacta);
+    if (tipo) for (const r of ['-t', 'git cat-file -t', 'cat-file -t']) expect(calificar(tipo, r)).toBe(true);
+  });
+
   it('el primer día tiene algo que hacer', () => {
     expect(hoy(ruta, nuevoProgreso(ruta), '2026-12-30T10:00:00-05:00', 10).toca.length).toBeGreaterThan(0);
   });

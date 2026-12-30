@@ -37,7 +37,11 @@
         {
           "id": "tipo",
           "enunciado": "Escribe la opción de git cat-file que dice de qué tipo es un objeto (con su guion).",
-          "correcta": "-t",
+          "correcta": [
+            "-t",
+            "git cat-file -t",
+            "cat-file -t"
+          ],
           "exacta": true,
           "porque": "git cat-file -t <id> responde blob, tree, commit o tag; -p muestra el contenido.",
           "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects"
@@ -74,7 +78,7 @@
             "Se reutiliza el mismo blob y cambia el árbol"
           ],
           "correcta": 2,
-          "porque": "El nombre está en el árbol, no en el blob, y los objetos no se editan.",
+          "porque": "El blob guarda solo el contenido; el nombre está en la entrada del árbol que lo apunta.",
           "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects"
         },
         {
@@ -273,7 +277,7 @@
           ],
           "correcta": 0,
           "porque": "Ninguna rama avanzó; si creas una ahí, el commit queda alcanzable.",
-          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Git-References"
+          "enlace": "https://git-scm.com/book/en/v2/Git-Internals-Maintenance-and-Data-Recovery"
         }
       ]
     },
