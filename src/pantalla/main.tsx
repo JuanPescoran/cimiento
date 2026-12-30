@@ -1,25 +1,29 @@
+import { Component, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { hoy, nuevoProgreso, type Ruta } from '../nucleo/indice.ts';
-import cicd from '../rutas/cicd-github-actions.json';
-import git from '../rutas/git-por-dentro.json';
+import { App } from './App.tsx';
+import { pintarMateria } from './materia.ts';
+import './estilos.css';
 
-function ahora(): string {
-  const fecha = new Date();
-  const dos = (n: number) => String(Math.trunc(Math.abs(n))).padStart(2, '0');
-  const zona = -fecha.getTimezoneOffset();
-  const local = new Date(fecha.getTime() + zona * 60_000).toISOString().slice(0, 19);
-  return `${local}${zona < 0 ? '-' : '+'}${dos(zona / 60)}:${dos(zona % 60)}`;
+class Red extends Component<{ children: ReactNode }, { error?: string }> {
+  override state: { error?: string } = {};
+  static getDerivedStateFromError(error: Error) {
+    return { error: error.message };
+  }
+  override render() {
+    if (this.state.error === undefined) return this.props.children;
+    return (
+      <main className="falla" role="alert">
+        <h1>La obra se detuvo</h1>
+        <p>{this.state.error}</p>
+        <button className="losa" onClick={() => location.reload()}>Volver a cargar</button>
+      </main>
+    );
+  }
 }
 
-function Texto() {
-  const lineas = [git as Ruta, cicd as Ruta].flatMap((ruta) => [
-    ruta.titulo,
-    ...hoy(ruta, nuevoProgreso(ruta), ahora(), 20).toca.map(
-      (t) => `  ${ruta.temas.find((x) => x.id === t.temaId)!.titulo} (${t.minutos} min). ${t.motivo}`,
-    ),
-    '',
-  ]);
-  return <pre style={{ whiteSpace: 'pre-wrap' }}>{['Lo que toca hoy (20 minutos)', '', ...lineas].join('\n')}</pre>;
-}
-
-createRoot(document.getElementById('raiz')!).render(<Texto />);
+pintarMateria();
+createRoot(document.getElementById('raiz')!).render(
+  <Red>
+    <App />
+  </Red>,
+);
