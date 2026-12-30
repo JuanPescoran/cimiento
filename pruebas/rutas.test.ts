@@ -27,6 +27,16 @@ describe.each([
     for (const i of [0, 1, 2]) expect(posiciones.filter((c) => c === i).length).toBeGreaterThan(posiciones.length / 5);
   });
 
+  it.each([
+    ['larga', Math.max],
+    ['corta', Math.min],
+  ])('la respuesta correcta no se adivina por %s', (_, extremo) => {
+    const conOpciones = preguntas.filter((p) => p.opciones);
+    const delatadas = conOpciones.filter((p) => p.opciones![p.correcta as number]!.length === extremo(...p.opciones!.map((o) => o.length)));
+    expect(delatadas.length / conOpciones.length).toBeLessThanOrEqual(0.4);
+    expect(delatadas.length / conOpciones.length).toBeGreaterThanOrEqual(0.15);
+  });
+
   it('el primer día tiene algo que hacer', () => {
     expect(hoy(ruta, nuevoProgreso(ruta), '2026-12-30T10:00:00-05:00', 10).toca.length).toBeGreaterThan(0);
   });

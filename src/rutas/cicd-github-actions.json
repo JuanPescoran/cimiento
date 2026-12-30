@@ -39,7 +39,7 @@
           "enunciado": "¿Para qué sirve una acción?",
           "opciones": [
             "Para reutilizar una tarea concreta dentro de un workflow",
-            "Para decidir en qué rama vives",
+            "Para decidir qué rama del repositorio dispara el workflow",
             "Para guardar secretos"
           ],
           "correcta": 0,
@@ -249,7 +249,7 @@
           "opciones": [
             "uses: org/accion@v3",
             "uses: org/accion@<SHA completo del commit>",
-            "uses: org/accion@main"
+            "uses: org/accion@main, para recibir siempre los arreglos"
           ],
           "correcta": 1,
           "porque": "Una etiqueta o una rama se pueden mover; el SHA señala un commit concreto.",
@@ -261,7 +261,7 @@
           "opciones": [
             "Que venga del repositorio original de la acción y no de un fork",
             "Que empiece con números",
-            "Que sea el más corto posible"
+            "Que sea la versión corta de siete caracteres, para que el archivo se lea mejor"
           ],
           "correcta": 0,
           "porque": "Un SHA de un fork puede traer código distinto.",
@@ -273,7 +273,7 @@
           "opciones": [
             "Que el job tarde demasiado",
             "Que alguien meta código malicioso en su repositorio y tu workflow lo tome solo",
-            "Que la acción se quede sin minutos"
+            "Que la acción gaste los minutos gratuitos de tu cuenta aunque el workflow no la llame en ese momento"
           ],
           "correcta": 1,
           "porque": "El SHA sigue señalando el mismo commit aunque el repositorio de la acción cambie.",
@@ -295,7 +295,7 @@
           "enunciado": "Un paso run necesita el título de un PR. ¿Cuál es la forma preferida?",
           "opciones": [
             "Pegar la expresión ${{ }} dentro del script",
-            "Guardar el título como secreto",
+            "Guardar primero el título como un secreto del repositorio y pegar ese secreto en el script",
             "Pasarlo por una variable de entorno y usar la variable en el script"
           ],
           "correcta": 2,
@@ -306,7 +306,7 @@
           "id": "estructura",
           "enunciado": "¿Por qué no guardar un JSON con varias claves como un solo secreto?",
           "opciones": [
-            "Los secretos no aceptan llaves { }",
+            "Los secretos no aceptan llaves ni comillas, así que el JSON llega cortado al job",
             "La censura en los logs puede fallar con datos estructurados",
             "Un job solo puede leer un secreto"
           ],
@@ -431,7 +431,7 @@
           "opciones": [
             "5",
             "6",
-            "3"
+            "12"
           ],
           "correcta": 1,
           "porque": "Sale un job por cada combinación.",
@@ -443,7 +443,7 @@
           "opciones": [
             "Se cancelan los que están en curso o en cola",
             "Terminan todos con normalidad",
-            "Se reintentan solos"
+            "Se pausan hasta que vuelvas a lanzar a mano el job que falló"
           ],
           "correcta": 0,
           "porque": "fail-fast vale true por defecto.",
@@ -472,7 +472,7 @@
           "id": "en-curso",
           "enunciado": "Quieres que una ejecución nueva cancele la que ya está corriendo en su grupo. ¿Qué agregas?",
           "opciones": [
-            "fail-fast: true",
+            "strategy: fail-fast: true",
             "cancel-in-progress: true",
             "needs: cancel"
           ],

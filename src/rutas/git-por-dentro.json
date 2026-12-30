@@ -245,7 +245,7 @@
           "opciones": [
             "El nombre de una referencia, como ref: refs/heads/main",
             "El id del último commit",
-            "La lista de archivos modificados"
+            "La lista de archivos modificados desde el último commit"
           ],
           "correcta": 0,
           "porque": "Es una referencia simbólica: apunta a otra referencia.",
@@ -257,7 +257,7 @@
           "opciones": [
             "Cuando tienes cambios sin guardar",
             "Cuando haces checkout de una etiqueta o de un commit suelto",
-            "Cuando tu rama está atrasada del remoto"
+            "Cuando tu rama local está varios commits atrasada respecto del remoto"
           ],
           "correcta": 1,
           "porque": "HEAD pasa a guardar el id de un commit en vez del nombre de una rama.",
@@ -304,7 +304,7 @@
           "enunciado": "¿Cuál es el modo de git reset si no pones ninguna opción?",
           "opciones": [
             "--soft",
-            "--hard",
+            "--no-refresh",
             "--mixed"
           ],
           "correcta": 2,
@@ -338,7 +338,7 @@
           "id": "ff",
           "enunciado": "main no tiene commits nuevos desde que salió la rama arreglo. ¿Qué hace git merge arreglo desde main, sin más opciones?",
           "opciones": [
-            "Crea un commit con dos padres",
+            "Crea un commit de fusión con dos padres y avanza main",
             "Copia los commits con ids nuevos",
             "Mueve main hacia adelante, sin commit de fusión"
           ],
@@ -397,7 +397,7 @@
           "opciones": [
             "Los que ya compartiste y otros pueden haber usado de base",
             "Los que tienen más de un archivo",
-            "Los que todavía no subiste"
+            "Los que todavía no subiste a ningún remoto y solo tienes en tu equipo"
           ],
           "correcta": 0,
           "porque": "Quien trabajó sobre los originales queda con una historia que ya no coincide.",
@@ -409,7 +409,7 @@
           "opciones": [
             "Los archivos finales son distintos",
             "La historia queda en línea; los archivos finales son los mismos",
-            "Se crea un commit de fusión extra"
+            "Al final de la historia se agrega un commit de fusión con dos padres"
           ],
           "correcta": 1,
           "porque": "La integración da el mismo contenido; lo distinto es cómo se ve la historia.",
@@ -432,7 +432,7 @@
           "opciones": [
             "Un objeto tag",
             "Un commit",
-            "Una rama"
+            "Una rama con ese nombre"
           ],
           "correcta": 0,
           "porque": "La anotada es un objeto propio; la ligera es solo una referencia.",
@@ -454,7 +454,7 @@
           "id": "mas",
           "enunciado": "En el refspec +refs/heads/*:refs/remotes/origin/*, ¿qué permite el signo +?",
           "opciones": [
-            "Borrar la rama en el servidor",
+            "Borrar en el servidor las ramas que ya no existen",
             "Traer también las etiquetas",
             "Actualizar aunque no sea fast-forward"
           ],
