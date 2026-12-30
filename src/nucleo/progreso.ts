@@ -87,7 +87,10 @@ export interface Resultado {
   aviso?: string;
 }
 
-/** Califica y guarda una respuesta. Solo cuenta la primera de cada pregunta en cada día local. */
+/**
+ * Califica y guarda una respuesta. Solo cuenta la primera de cada pregunta en cada día local.
+ * Un tema queda marcado como firme si termina así el día: un fallo el mismo día retira la marca.
+ */
 export function responder(
   ruta: Ruta,
   progreso: Progreso,
@@ -121,8 +124,12 @@ export function responder(
     ...progreso,
     respuestas: { ...progreso.respuestas, [`${temaId}/${preguntaId}`]: [...historial, { fecha, acierto }] },
   };
-  if (!Object.hasOwn(nuevo.firmes, temaId) && todasFirmes(tema, nuevo)) {
+  const desde = Object.hasOwn(nuevo.firmes, temaId) ? nuevo.firmes[temaId]! : undefined;
+  if (desde === undefined && todasFirmes(tema, nuevo)) {
     nuevo.firmes = { ...nuevo.firmes, [temaId]: fecha };
+  } else if (desde !== undefined && !acierto && diaDe(desde) === diaDe(fecha)) {
+    const { [temaId]: _, ...resto } = nuevo.firmes;
+    nuevo.firmes = resto;
   }
   return { progreso: nuevo, acierto, cuenta: true };
 }

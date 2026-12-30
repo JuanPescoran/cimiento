@@ -36,9 +36,9 @@ function estudiar(r: Ruta, lista: Paso[]) {
 }
 
 describe('propiedades', () => {
-  it('ningún tema abierto tiene un requisito que nunca estuvo firme', () => {
+  it('ningún tema abierto tiene un requisito que nunca estuvo firme', async () => {
     let abiertosConRequisito = 0;
-    fc.assert(
+    await fc.assert(
       fc.property(rutas, pasos, (r, lista) => {
         const firmesAlgunaVez = new Set<string>();
         for (const progreso of estudiar(r, lista).vistos) {
@@ -56,8 +56,8 @@ describe('propiedades', () => {
     expect(abiertosConRequisito).toBeGreaterThan(0);
   });
 
-  it('la cola nunca pasa del tiempo ni incluye temas cerrados', () => {
-    fc.assert(
+  it('la cola nunca pasa del tiempo ni incluye temas cerrados', async () => {
+    await fc.assert(
       fc.property(rutas, pasos, fc.double({ min: 0, max: 40, noNaN: true }), (r, lista, minutos) => {
         const { progreso, fecha } = estudiar(r, lista);
         const cola = hoy(r, progreso, fecha, minutos);
@@ -69,8 +69,8 @@ describe('propiedades', () => {
     );
   });
 
-  it('exportar e importar deja todo igual', () => {
-    fc.assert(
+  it('exportar e importar deja todo igual', async () => {
+    await fc.assert(
       fc.property(rutas, pasos, (r, lista) => {
         const { progreso } = estudiar(r, lista);
         expect(importar(exportar(progreso), r)).toEqual({ ok: true, progreso, perdidos: [] });

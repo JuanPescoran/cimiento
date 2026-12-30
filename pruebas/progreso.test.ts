@@ -37,6 +37,16 @@ describe('estados', () => {
     expect(estado(p).a).toBe('FIRME');
   });
 
+  it('el orden de las respuestas del día no decide si un tema llega a firme', () => {
+    let p = todo(dos, nuevoProgreso(dos), 'a', el(1));
+    p = responder(dos, p, 'a', 'p2', 0, el(2)).progreso;
+    p = responder(dos, p, 'a', 'p3', 0, el(2)).progreso;
+    const completa = responder(dos, p, 'a', 'p1', 0, el(3)).progreso;
+    expect(estado(completa)).toEqual({ a: 'FIRME', b: 'ABIERTO' });
+    const falla = responder(dos, completa, 'a', 'p2', 1, el(3, '10:05')).progreso;
+    expect(estado(falla)).toEqual({ a: 'EN_CURSO', b: 'CERRADO' });
+  });
+
   it('una pregunta nueva en un tema firme lo afloja sin cerrar lo que sostiene', () => {
     const p = todo(dos, todo(dos, nuevoProgreso(dos), 'a', el(1)), 'a', el(2));
     const mas = ruta(tema('a', [], 4), tema('b', ['a']));
