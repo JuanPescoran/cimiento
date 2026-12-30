@@ -10,6 +10,8 @@ La pantalla muestra la ruta como una obra: cada tema es un bloque encima de los 
 
 ![La obra con tres bloques firmes y uno flojo](docs/captura.png)
 
+[Demo](https://juanpescoran.github.io/cimiento/) · **In English:** a study tool where a topic opens only when the ones below it hold, proven by answering on two different days. Reviews are scheduled with FSRS. It validates any learning path, including one written by an AI, and lists every cycle, broken reference or missing answer. TypeScript; ships with two paths, Git internals and GitHub Actions.
+
 ## Cómo probarlo
 
 Necesitas Node 24 o superior y git.
