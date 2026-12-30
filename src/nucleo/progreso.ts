@@ -182,8 +182,9 @@ export function importar(texto: string, ruta: Ruta): Importacion {
   if (!esObjeto(datos) || datos.version !== 1 || !esObjeto(datos.respuestas)) {
     return { ok: false, errores: ['No es un progreso de Cimiento: debe tener "version": 1, "ruta" y "respuestas".'] };
   }
+  if (typeof datos.ruta !== 'string') return { ok: false, errores: ['El "ruta" del archivo debe ser el id de la ruta, entre comillas.'] };
   if (datos.ruta !== ruta.id) {
-    return { ok: false, errores: [`Este progreso es de la ruta "${String(datos.ruta)}" y abriste "${ruta.id}". Abre la otra ruta.`] };
+    return { ok: false, errores: [`Este progreso es de la ruta "${datos.ruta}" y abriste "${ruta.id}". Abre la otra ruta.`] };
   }
 
   const errores: string[] = [];

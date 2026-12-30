@@ -162,6 +162,10 @@ describe('exportar e importar', () => {
     expect(importar('\uFEFF' + exportar(p), dos)).toMatchObject({ ok: true });
   });
 
+  it('rechaza sin reventar un "ruta" que no es texto', () => {
+    expect(importar('{"version":1,"ruta":{"toString":1},"respuestas":{}}', dos)).toMatchObject({ ok: false });
+  });
+
   it('en un archivo editado a mano deja una respuesta por día', () => {
     const editado = { ...p, respuestas: { 'a/p1': [{ fecha: el(2), acierto: true }, { fecha: el(1), acierto: false }, { fecha: el(1, '11:00'), acierto: true }] } };
     const resultado = importar(JSON.stringify(editado), dos);
