@@ -43,3 +43,6 @@ Cada una dice qué, por qué y qué se descartó.
 - **La tanda se arma al empezar** con lo que dice `hoy`; no se recalcula a mitad para que los minutos no crezcan al contestar.
 - **Un avance guardado que no se puede leer se aparta**, no se borra.
 
+## Ideas medidas y descartadas
+
+- **IDI: señalar a un agente las líneas que ninguna prueba defiende para que las explique o las pruebe.** Se midió antes de construirla, con la regla escrita antes: seguía solo si atrapaba 1,5 veces lo que atrapa pedir «revisa las pruebas y agrega las que falten». En tres repositorios y 157 errores plantados atrapó 28; el pedido simple, 68. También encontró menos errores reales: 6 contra 14. Fue más rápida, 20 minutos contra 66, y no alcanza. Límite de la medida: tres repositorios, una corrida de cada uno y un solo modelo.
